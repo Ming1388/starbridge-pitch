@@ -1,0 +1,846 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Starbridge Eats: your own online ordering, no commission</title>
+<style>
+:root{--navy:#0B1F3F;--navy2:#081B37;--gold:#D4AF37;--brass:#BC9463;--cream:#FFF8EC;--ink:#12151C;--soft:#545A66;--chilli:#E8553D;--jade:#18A27A;--sky:#4A6FD4;--plum:#8E5BD6;--sun:#F6B93B;--line:#EADFCB}
+*{box-sizing:border-box}
+html,body{margin:0;background:#E7E2D8;color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;-webkit-text-size-adjust:100%}
+.controls{position:sticky;top:0;z-index:5;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:10px;background:#E7E2D8ee;backdrop-filter:blur(6px)}
+.seg{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;padding:7px 13px;border-radius:999px;font:600 13px/1 inherit;font-family:inherit;color:var(--soft);cursor:pointer}
+.seg button.on{background:var(--navy);color:#fff}
+svg.sprite{position:absolute;width:0;height:0}
+.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+body:not(.lang-zh) .slide .zh{display:none!important}
+body.lang-zh .slide .en{display:none!important}
+/* ---------- slide frame ---------- */
+.stage{display:flex;justify-content:center;padding:6px 16px 26px}
+.slide{--u:1cqw;container-type:inline-size;width:min(100%,calc((100vh - 90px)*16/9),1400px);aspect-ratio:16/9;background:var(--cream);border-radius:calc(var(--u)*1.4);overflow:hidden;box-shadow:0 20px 60px #0b1f3f33;position:relative;display:grid;grid-template-rows:auto 1fr auto;padding:calc(var(--u)*1.6) calc(var(--u)*2) calc(var(--u)*1.5);gap:calc(var(--u)*1.2)}
+@supports not (width:1cqw){.slide{--u:.9vw}}
+.slide::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 92% 8%,#F6B93B22 0 calc(var(--u)*12),transparent calc(var(--u)*12.1)),radial-gradient(circle at 4% 96%,#18A27A18 0 calc(var(--u)*10),transparent calc(var(--u)*10.1));pointer-events:none}
+.slide>*{position:relative;min-height:0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:calc(var(--u)*1)}
+.logo{display:flex;align-items:center;gap:calc(var(--u)*.8);text-decoration:none;color:var(--navy2)}
+.logo .sym{width:calc(var(--u)*3.4);height:calc(var(--u)*3.1)}
+.logo .word{font-weight:800;font-size:calc(var(--u)*1.75);letter-spacing:-.02em;line-height:1}
+.logo .cn{font-family:"Noto Serif TC","Songti TC","PingFang TC",serif;font-size:calc(var(--u)*1.5);color:var(--brass);margin-left:calc(var(--u)*.4)}
+.logo .eats{background:var(--chilli);color:#fff;font-size:calc(var(--u)*.95);font-weight:800;letter-spacing:.1em;padding:calc(var(--u)*.35) calc(var(--u)*.7);border-radius:calc(var(--u)*.6);margin-left:calc(var(--u)*.5);transform:rotate(-4deg)}
+.contact{display:flex;gap:calc(var(--u)*1.4);font-size:calc(var(--u)*1.05);font-weight:600;color:var(--navy)}
+.contact a{display:flex;align-items:center;gap:calc(var(--u)*.45);color:inherit;text-decoration:none}
+.contact .i{font-size:calc(var(--u)*1.3);color:var(--brass)}
+/* ---------- PAGE 1 · WHY ---------- */
+.main1{display:grid;grid-template-columns:33% 1fr;gap:calc(var(--u)*1.6)}
+.prob{background:var(--navy);color:#fff;border-radius:calc(var(--u)*1.6);padding:calc(var(--u)*1.7) calc(var(--u)*1.8) calc(var(--u)*1.6);display:flex;flex-direction:column;box-shadow:calc(var(--u)*.5) calc(var(--u)*.5) 0 var(--chilli)}
+.kick{align-self:flex-start;display:flex;align-items:center;gap:calc(var(--u)*.4);background:var(--chilli);color:#fff;font-weight:900;font-size:calc(var(--u)*.95);letter-spacing:.14em;padding:calc(var(--u)*.45) calc(var(--u)*.8);border-radius:calc(var(--u)*.6);transform:rotate(-2deg)}
+.prob h1{font-size:calc(var(--u)*2.75);line-height:1.04;letter-spacing:-.035em;margin:calc(var(--u)*.9) 0 calc(var(--u)*1);font-weight:850}
+.prob h1 em{font-style:normal;color:var(--sun)}
+.pains{display:grid;gap:calc(var(--u)*.65)}
+.pain{display:grid;grid-template-columns:calc(var(--u)*3.2) 1fr auto;gap:calc(var(--u)*.85);align-items:center;background:#ffffff10;border:1px solid #ffffff1c;border-radius:calc(var(--u)*1);padding:calc(var(--u)*.65) calc(var(--u)*.8)}
+.pain .ic{width:calc(var(--u)*3.2);height:calc(var(--u)*3.2);border-radius:50%;display:grid;place-items:center;font-size:calc(var(--u)*1.7);background:#E8553D;color:#fff}
+.pain b{display:block;font-size:calc(var(--u)*1.15);line-height:1.15;letter-spacing:-.01em}
+.pain span{display:block;font-size:calc(var(--u)*.88);color:#C3CDE0;margin-top:calc(var(--u)*.15);line-height:1.25}
+.pain .tg{font-size:calc(var(--u)*.66);font-weight:900;letter-spacing:.1em;padding:calc(var(--u)*.25) calc(var(--u)*.45);border-radius:calc(var(--u)*.4);background:#ffffff1f;color:#DDE3EF;margin:0}
+.pain .tg.bk{background:var(--sun);color:var(--navy2)}
+.verdict{margin-top:auto;background:var(--sun);color:var(--navy2);border-radius:calc(var(--u)*1.1);padding:calc(var(--u)*.9) calc(var(--u)*1);transform:rotate(-1deg);box-shadow:calc(var(--u)*.3) calc(var(--u)*.3) 0 #00000040}
+.verdict p{margin:0;font-size:calc(var(--u)*1.1);font-weight:800;line-height:1.3}
+.verdict p .lite{font-weight:600}
+.chain{display:flex;align-items:center;gap:calc(var(--u)*.35);margin-top:calc(var(--u)*.6);font-size:calc(var(--u)*.72);font-weight:800}
+.chain .n{display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.15);flex:1}
+.chain .n i{width:calc(var(--u)*2.3);height:calc(var(--u)*2.3);border-radius:calc(var(--u)*.6);display:grid;place-items:center;font-size:calc(var(--u)*1.3);background:#fff;color:var(--navy2)}
+.chain .n.only i{background:var(--navy2);color:var(--sun)}
+.chain .ar{font-size:calc(var(--u)*.9);opacity:.6}
+.chain .div{width:2px;align-self:stretch;background:var(--navy2);opacity:.35;margin:0 calc(var(--u)*.2)}
+.why{display:grid;grid-template-rows:1fr auto;gap:calc(var(--u)*1.2)}
+.cmp{background:#fff;border-radius:calc(var(--u)*1.6);border:2px solid var(--navy);box-shadow:calc(var(--u)*.4) calc(var(--u)*.4) 0 var(--navy);padding:calc(var(--u)*1.1) calc(var(--u)*1.4) calc(var(--u)*1);display:flex;flex-direction:column}
+.cmp-h{display:flex;align-items:baseline;gap:calc(var(--u)*1);margin-bottom:calc(var(--u)*.5)}
+.cmp-h h2{margin:0;font-size:calc(var(--u)*2.1);letter-spacing:-.03em;color:var(--navy2)}
+.cmp-h h2 em{font-style:normal;color:var(--jade)}
+.cmp-h span{font-size:calc(var(--u)*.95);color:var(--soft)}
+table.ct{width:100%;border-collapse:separate;border-spacing:0;font-size:calc(var(--u)*1);flex:1}
+.ct th,.ct td{padding:calc(var(--u)*.42) calc(var(--u)*.7);text-align:center;border-bottom:1px solid #F0EADF;vertical-align:middle}
+.ct th{font-size:calc(var(--u)*.95);color:var(--navy2);font-weight:800;line-height:1.15;padding-bottom:calc(var(--u)*.6)}
+.ct th small{display:block;font-weight:500;color:var(--soft);font-size:calc(var(--u)*.75);margin-top:calc(var(--u)*.1)}
+.ct td:first-child,.ct th:first-child{text-align:left;font-weight:700;color:var(--navy2);width:31%}
+.ct .us{background:#E6F4EE;border-left:2px solid var(--jade);border-right:2px solid var(--jade);font-weight:800;color:var(--jade)}
+.ct thead .us{border-top:2px solid var(--jade);border-radius:calc(var(--u)*1) calc(var(--u)*1) 0 0;background:var(--jade);color:#fff;position:relative}
+.ct thead .us small{color:#E6F4EE}
+.ct tbody tr:last-child .us{border-bottom:2px solid var(--jade);border-radius:0 0 calc(var(--u)*1) calc(var(--u)*1)}
+.ct .grp td{font-size:calc(var(--u)*.72);font-weight:900;letter-spacing:.14em;color:var(--brass);padding:calc(var(--u)*.55) calc(var(--u)*.7) calc(var(--u)*.2);border-bottom:0;text-align:left}
+.ct .grp td.us{color:var(--jade);text-align:center}
+.ct .grp .only{display:inline-block;background:var(--sun);color:var(--navy2);padding:calc(var(--u)*.15) calc(var(--u)*.5);border-radius:calc(var(--u)*.4);letter-spacing:.06em;transform:rotate(-3deg)}
+.ct .bad{color:var(--chilli);font-weight:800}
+.ct .mid{color:var(--soft);font-weight:600}
+.yes,.no{display:inline-grid;place-items:center;width:calc(var(--u)*1.6);height:calc(var(--u)*1.6);border-radius:50%;color:#fff;font-size:calc(var(--u)*1);vertical-align:middle}
+.yes{background:var(--jade)}.no{background:#E9B3A8}
+.yes .i,.no .i{stroke-width:3}
+.thlogo{display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*.4)}
+.thlogo svg.sym2{width:calc(var(--u)*1.5);height:calc(var(--u)*1.4);background:#fff;border-radius:calc(var(--u)*.3);padding:calc(var(--u)*.1)}
+.ribbon{position:absolute;top:calc(var(--u)*-1.1);right:calc(var(--u)*-.8);background:var(--sun);color:var(--navy2);font-size:calc(var(--u)*.65);font-weight:900;letter-spacing:.08em;padding:calc(var(--u)*.25) calc(var(--u)*.5);border-radius:calc(var(--u)*.4);transform:rotate(6deg);white-space:nowrap}
+.fine{font-size:calc(var(--u)*.66);color:#8A8F99;margin-top:calc(var(--u)*.45);line-height:1.3}
+/* savings */
+.save{background:#fff;border-radius:calc(var(--u)*1.4);padding:calc(var(--u)*1) calc(var(--u)*1.4);border:2px solid var(--navy);box-shadow:calc(var(--u)*.4) calc(var(--u)*.4) 0 var(--sun);display:grid;grid-template-columns:1.35fr 1fr;gap:calc(var(--u)*1.6);align-items:center}
+.save-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:calc(var(--u)*.4);gap:calc(var(--u)*.6)}
+.save-h b{font-size:calc(var(--u)*1.15);color:var(--navy);display:flex;align-items:center;gap:calc(var(--u)*.4);white-space:nowrap}
+.save-h b .i{color:var(--jade);font-size:calc(var(--u)*1.5)}
+.apps{display:inline-flex;background:#F1ECE2;border-radius:999px;padding:calc(var(--u)*.22)}
+.apps button{border:0;background:none;color:var(--soft);font:700 calc(var(--u)*.8)/1 inherit;font-family:inherit;white-space:nowrap;padding:calc(var(--u)*.4) calc(var(--u)*.6);border-radius:999px;cursor:pointer}
+.apps button.on{background:var(--navy);color:#fff}
+.row{display:grid;grid-template-columns:calc(var(--u)*6.6) 1fr;align-items:center;gap:calc(var(--u)*.7);margin:calc(var(--u)*.4) 0;font-size:calc(var(--u)*.95)}
+.row .who{font-weight:800;color:var(--navy);line-height:1.15}
+.row .who em{display:block;font-style:normal;font-weight:500;color:var(--soft);font-size:calc(var(--u)*.8)}
+.track{height:calc(var(--u)*2.2);border-radius:calc(var(--u)*.7);display:flex;overflow:hidden;font-weight:800;font-size:calc(var(--u)*1);background:#F1ECE2}
+.keep{min-width:0;background:#C9D3E6;color:var(--navy);display:flex;align-items:center;padding-left:calc(var(--u)*.8);transition:width .35s;white-space:nowrap}
+.keep.us{background:var(--jade);color:#fff}
+.lose{flex:none;min-width:calc(var(--u)*3.6);background:var(--chilli);color:#fff;display:flex;align-items:center;justify-content:center;transition:width .35s;white-space:nowrap;font-size:calc(var(--u)*.92)}
+.yr{border-left:2px dashed #EADFCB;padding-left:calc(var(--u)*1.4)}
+.yr .sl{font-size:calc(var(--u)*.9);color:var(--soft)}
+.yr .sl b{color:var(--navy);font-size:calc(var(--u)*1.1)}
+.yr input{width:100%;accent-color:var(--chilli);margin:calc(var(--u)*.4) 0 calc(var(--u)*.3)}
+.yr .big{line-height:1;display:flex;align-items:baseline;gap:calc(var(--u)*.6)}
+.yr .big b{font-size:calc(var(--u)*3);color:var(--jade);letter-spacing:-.04em}
+.yr .big span{font-size:calc(var(--u)*.95);color:var(--soft);font-weight:700}
+/* offer ribbon */
+.offer{background:var(--navy);border-radius:calc(var(--u)*1.3);padding:calc(var(--u)*.9) calc(var(--u)*1.2);display:flex;align-items:center;gap:calc(var(--u)*1);color:#fff}
+.offer .tag{display:flex;align-items:center;gap:calc(var(--u)*.5);background:var(--sun);color:var(--navy2);font-weight:900;font-size:calc(var(--u)*1.05);letter-spacing:.08em;padding:calc(var(--u)*.6) calc(var(--u)*.9);border-radius:calc(var(--u)*.8);white-space:nowrap}
+.offer .tag .i{font-size:calc(var(--u)*1.4)}
+.chips{display:flex;gap:calc(var(--u)*.7);flex:1;flex-wrap:nowrap}
+.chip{display:flex;align-items:center;gap:calc(var(--u)*.5);background:#ffffff14;border:1px solid #ffffff2a;border-radius:999px;padding:calc(var(--u)*.5) calc(var(--u)*1);font-size:calc(var(--u)*1.08);font-weight:700;white-space:nowrap}
+.chip .i{color:var(--sun);font-size:calc(var(--u)*1.25)}
+.chip.hot{background:var(--chilli);border-color:var(--chilli)}
+.chip.hot .i{color:#fff}
+.offer .after{font-size:calc(var(--u)*.95);color:#BFC8DB;white-space:nowrap}
+.offer .after b{color:#fff}
+/* ---------- PAGE 2 · HOW IT WORKS ---------- */
+.main2{display:grid;grid-template-rows:1fr auto;gap:calc(var(--u)*1.2)}
+.how{background:#fff;border-radius:calc(var(--u)*1.6);padding:calc(var(--u)*1.3) calc(var(--u)*1.8) calc(var(--u)*1.2);border:2px solid var(--navy);box-shadow:calc(var(--u)*.4) calc(var(--u)*.4) 0 var(--navy);display:flex;flex-direction:column}
+.how-h{display:flex;align-items:baseline;gap:calc(var(--u)*1.2)}
+.how-h h2{margin:0;font-size:calc(var(--u)*2.4);letter-spacing:-.035em;color:var(--navy2)}
+.how-h span{font-size:calc(var(--u)*1.1);color:var(--soft)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*2.4);flex:1;align-items:end;margin-top:calc(var(--u)*.6)}
+.st{display:flex;flex-direction:column;align-items:center;text-align:center;position:relative;height:100%;justify-content:flex-end}
+.st .art{flex:1;display:flex;align-items:center;justify-content:center;width:100%}
+.st .cap{display:flex;align-items:center;gap:calc(var(--u)*.6);font-weight:800;font-size:calc(var(--u)*1.5);color:var(--navy);margin-top:calc(var(--u)*.8)}
+.st .num{width:calc(var(--u)*2.3);height:calc(var(--u)*2.3);border-radius:50%;display:grid;place-items:center;color:#fff;font-size:calc(var(--u)*1.2)}
+.st small{display:block;font-size:calc(var(--u)*1.05);color:var(--soft);font-weight:500;margin-top:calc(var(--u)*.2)}
+.st:not(:last-child)::after{content:"";position:absolute;right:calc(var(--u)*-1.9);top:42%;width:calc(var(--u)*1.3);height:calc(var(--u)*1.3);border-top:calc(var(--u)*.35) solid var(--sun);border-right:calc(var(--u)*.35) solid var(--sun);transform:rotate(45deg)}
+.qrs{width:calc(var(--u)*11);background:var(--sun);border-radius:calc(var(--u)*1.3);padding:calc(var(--u)*1);transform:rotate(-5deg);box-shadow:calc(var(--u)*.35) calc(var(--u)*.35) 0 var(--navy2)}
+.qrs .q{background:#fff;border-radius:calc(var(--u)*.7);padding:calc(var(--u)*.7);color:var(--navy2);font-size:calc(var(--u)*7.6);display:grid;place-items:center}
+.qrs .q .i{stroke-width:1.6}
+.qrs p{margin:calc(var(--u)*.5) 0 0;font-size:calc(var(--u)*1);font-weight:900;color:var(--navy2);letter-spacing:.04em}
+.phone{width:calc(var(--u)*11.4);height:calc(var(--u)*19.6);background:var(--navy2);border-radius:calc(var(--u)*1.6);padding:calc(var(--u)*.5);box-shadow:calc(var(--u)*.3) calc(var(--u)*.3) 0 #00000022}
+.scr{background:#fff;border-radius:calc(var(--u)*1.15);height:100%;overflow:hidden;display:flex;flex-direction:column;font-size:calc(var(--u)*.8);text-align:left;position:relative}
+.scr .bar{background:var(--chilli);color:#fff;font-weight:800;padding:calc(var(--u)*.8) calc(var(--u)*.7) calc(var(--u)*.6);font-size:calc(var(--u)*.95)}
+.scr .bar span{display:block;font-weight:500;font-size:calc(var(--u)*.72);opacity:.9}
+.scr .bar .t{display:inline;font-size:calc(var(--u)*.95);font-weight:800;opacity:1}
+.dish{display:flex;align-items:center;gap:calc(var(--u)*.5);padding:calc(var(--u)*.55) calc(var(--u)*.65);border-bottom:1px solid #F0EADF}
+.dish .pic{width:calc(var(--u)*2.3);height:calc(var(--u)*2.3);border-radius:calc(var(--u)*.5);flex:none}
+.dish b{display:block;font-size:calc(var(--u)*.8);line-height:1.15}
+.dish i{font-style:normal;color:var(--soft);font-size:calc(var(--u)*.72)}
+.dish .add{margin-left:auto;width:calc(var(--u)*1.4);height:calc(var(--u)*1.4);border-radius:50%;background:var(--jade);color:#fff;display:grid;place-items:center;font-weight:900;font-size:calc(var(--u)*.95);flex:none}
+.tagline{font-size:calc(var(--u)*.68);font-weight:800;color:var(--chilli);padding:calc(var(--u)*.45) calc(var(--u)*.65) 0;letter-spacing:.06em}
+.pop{position:absolute;left:calc(var(--u)*.45);right:calc(var(--u)*.45);bottom:calc(var(--u)*.5);background:var(--navy);color:#fff;border-radius:calc(var(--u)*.8);padding:calc(var(--u)*.6) calc(var(--u)*.7);font-size:calc(var(--u)*.72);box-shadow:0 calc(var(--u)*.3) calc(var(--u)*.8) #0006}
+.pop b{display:block;color:var(--sun);font-size:calc(var(--u)*.75);margin-bottom:calc(var(--u)*.2)}
+.pop .pr{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:calc(var(--u)*.8)}
+.pop .pr .p{background:var(--jade);border-radius:calc(var(--u)*.4);padding:calc(var(--u)*.12) calc(var(--u)*.45)}
+.printer{display:flex;flex-direction:column;align-items:center}
+.pbox{width:calc(var(--u)*11.6);height:calc(var(--u)*3.2);background:#2B3446;border-radius:calc(var(--u)*.8) calc(var(--u)*.8) calc(var(--u)*.5) calc(var(--u)*.5);position:relative}
+.pbox::after{content:"";position:absolute;left:calc(var(--u)*1.4);right:calc(var(--u)*1.4);bottom:calc(var(--u)*.6);height:calc(var(--u)*.4);background:#0B0F18;border-radius:calc(var(--u)*.2)}
+.pbox::before{content:"";position:absolute;right:calc(var(--u)*.8);top:calc(var(--u)*.7);width:calc(var(--u)*.6);height:calc(var(--u)*.6);border-radius:50%;background:#3BE38F}
+.ticket{width:calc(var(--u)*9.4);background:#fff;margin-top:calc(var(--u)*-.7);padding:calc(var(--u)*.85) calc(var(--u)*.8) calc(var(--u)*1.2);font-family:"SF Mono",Menlo,"PingFang TC",monospace;font-size:calc(var(--u)*.76);line-height:1.45;color:#111;text-align:left;clip-path:polygon(0 0,100% 0,100% 94%,90% 100%,80% 94%,70% 100%,60% 94%,50% 100%,40% 94%,30% 100%,20% 94%,10% 100%,0 94%);box-shadow:0 calc(var(--u)*.2) calc(var(--u)*.5) #0002;transform:rotate(2deg)}
+.ticket .h{font-weight:900;font-size:calc(var(--u)*.95);border-bottom:1px dashed #999;padding-bottom:calc(var(--u)*.3);margin-bottom:calc(var(--u)*.3)}
+.ticket .zhl{font-weight:800;font-size:calc(var(--u)*.88)}
+.ticket .e{font-size:calc(var(--u)*.66);color:#555}
+.ticket .paid{margin-top:calc(var(--u)*.4);border-top:1px dashed #999;padding-top:calc(var(--u)*.3);font-weight:900;color:var(--jade)}
+.ready{position:relative;width:calc(var(--u)*11);height:calc(var(--u)*13.4);display:flex;align-items:flex-end;justify-content:center}
+.bagsvg{width:calc(var(--u)*8.6);height:calc(var(--u)*9.4)}
+.bubble{position:absolute;top:0;right:calc(var(--u)*-.6);background:var(--jade);color:#fff;font-weight:800;font-size:calc(var(--u)*1);padding:calc(var(--u)*.65) calc(var(--u)*.9);border-radius:calc(var(--u)*1) calc(var(--u)*1) calc(var(--u)*1) calc(var(--u)*.2);box-shadow:calc(var(--u)*.25) calc(var(--u)*.25) 0 var(--navy2);line-height:1.25;text-align:left}
+.bubble span{display:block;font-weight:500;font-size:calc(var(--u)*.82);opacity:.95}
+.bubble .t{font-size:calc(var(--u)*1);font-weight:800;opacity:1}
+.bens{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*1)}
+.ben{border-radius:calc(var(--u)*1.3);padding:calc(var(--u)*1) calc(var(--u)*1.1);color:#fff;display:flex;gap:calc(var(--u)*.8);align-items:center;box-shadow:calc(var(--u)*.3) calc(var(--u)*.3) 0 var(--navy2)}
+.ben .ic{width:calc(var(--u)*3.6);height:calc(var(--u)*3.6);border-radius:50%;background:#ffffff2e;display:grid;place-items:center;font-size:calc(var(--u)*2);flex:none}
+.ben b{display:block;font-size:calc(var(--u)*1.35);letter-spacing:-.02em;line-height:1.1}
+.ben span{display:block;font-size:calc(var(--u)*.92);line-height:1.3;opacity:.95;margin-top:calc(var(--u)*.2)}
+.b1{background:var(--jade)}.b2{background:var(--sky)}.b3{background:var(--chilli)}.b4{background:var(--plum)}
+/* ---------- PAGE 3 · INSIDE THE APP ---------- */
+.main3{display:grid;grid-template-columns:34% 1fr;gap:calc(var(--u)*1.6)}
+.duo{background:var(--navy);border-radius:calc(var(--u)*1.6);box-shadow:calc(var(--u)*.5) calc(var(--u)*.5) 0 var(--sun);padding:calc(var(--u)*1.8) calc(var(--u)*1.6) calc(var(--u)*1.4);color:#fff;display:flex;flex-direction:column}
+.duo h1{font-size:calc(var(--u)*2.6);line-height:1.05;letter-spacing:-.035em;margin:0 0 calc(var(--u)*.5)}
+.duo h1 em{font-style:normal;color:var(--sun)}
+.duo p{margin:0;color:#CFD8EA;font-size:calc(var(--u)*1.1);line-height:1.4}
+.phones{flex:1;display:flex;justify-content:center;align-items:flex-end;gap:calc(var(--u)*1.2);margin-top:calc(var(--u)*1)}
+.phones .phone{width:calc(var(--u)*12.6);height:calc(var(--u)*22.4);background:#000;border:calc(var(--u)*.25) solid #2B3446}
+.phones .lbl{text-align:center;font-size:calc(var(--u)*.9);font-weight:700;color:var(--sun);margin-top:calc(var(--u)*.5);letter-spacing:.06em}
+.pos .bar{background:var(--navy);display:flex;justify-content:space-between;align-items:center}
+.ring{margin:calc(var(--u)*.55);background:var(--sun);border-radius:calc(var(--u)*.7);padding:calc(var(--u)*.6) calc(var(--u)*.65);color:var(--navy2);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 calc(var(--u)*.5) #F6B93B44}}
+.ring b{display:flex;align-items:center;gap:calc(var(--u)*.3);font-size:calc(var(--u)*.85)}
+.ring .meta{font-size:calc(var(--u)*.72);margin:calc(var(--u)*.2) 0 calc(var(--u)*.4)}
+.ring .btns{display:flex;gap:calc(var(--u)*.3)}
+.ring .btns span{flex:1;text-align:center;border-radius:calc(var(--u)*.4);padding:calc(var(--u)*.3) 0;font-weight:800;font-size:calc(var(--u)*.72);background:var(--jade);color:#fff}
+.ring .btns span+span{background:#fff;color:var(--navy2)}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*.35);margin:0 calc(var(--u)*.55)}
+.kpi div{background:#F5F1E8;border-radius:calc(var(--u)*.5);padding:calc(var(--u)*.4) calc(var(--u)*.45)}
+.kpi i{font-style:normal;display:block;font-size:calc(var(--u)*.62);color:var(--soft)}
+.kpi b{font-size:calc(var(--u)*1.05);color:var(--navy2)}
+.kpi .up b{color:var(--jade)}
+.mini{display:flex;align-items:flex-end;gap:calc(var(--u)*.25);height:calc(var(--u)*3.4);margin:calc(var(--u)*.5) calc(var(--u)*.55) 0;padding:calc(var(--u)*.3);background:#F5F1E8;border-radius:calc(var(--u)*.5)}
+.mini span{flex:1;background:var(--sky);border-radius:calc(var(--u)*.15) calc(var(--u)*.15) 0 0}
+.mini span:last-child{background:var(--jade)}
+.feat{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);gap:calc(var(--u)*1)}
+.f{background:#fff;border-radius:calc(var(--u)*1.2);border:2px solid var(--navy);box-shadow:calc(var(--u)*.3) calc(var(--u)*.3) 0 var(--navy);padding:calc(var(--u)*1) calc(var(--u)*1.1);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:calc(var(--u)*.7)}
+.f:nth-child(odd){background:#FFF3DC}.f:nth-child(4n+2){background:#E6F4EE}.f:nth-child(4n+4){background:#E9EEFB}
+.f .ic{width:calc(var(--u)*4.4);height:calc(var(--u)*4.4);border-radius:calc(var(--u)*1.2);display:grid;place-items:center;font-size:calc(var(--u)*2.5);color:#fff;transform:rotate(-4deg);box-shadow:calc(var(--u)*.2) calc(var(--u)*.2) 0 var(--navy2)}
+.f b{font-size:calc(var(--u)*1.45);line-height:1.15;color:var(--navy2);letter-spacing:-.01em}
+.f span{font-size:calc(var(--u)*1.05);color:var(--soft);line-height:1.3;margin-top:calc(var(--u)*-.3)}
+.c1{background:var(--chilli)}.c2{background:var(--sun);color:var(--navy2)!important}.c3{background:var(--jade)}.c4{background:var(--sky)}.c5{background:var(--plum)}.c6{background:var(--navy)}
+.trust{display:flex;align-items:center;gap:calc(var(--u)*.8);background:var(--navy);border-radius:calc(var(--u)*1.3);padding:calc(var(--u)*.9) calc(var(--u)*1.2);color:#fff}
+.trust .chip{font-size:calc(var(--u)*1.02)}
+.trust .slogan{margin-left:auto;font-family:"Noto Serif TC","Songti TC",serif;color:var(--sun);font-size:calc(var(--u)*1.2);white-space:nowrap}
+/* ---------- phones (portrait): stack everything ---------- */
+@media screen and (max-width:760px){
+  .stage{padding:4px 8px 18px}
+  .slide{--u:min(3.4vw,13px);width:100%;aspect-ratio:auto;display:flex;flex-direction:column;padding:14px 12px 16px;gap:14px;border-radius:16px}
+  .top{flex-direction:column;align-items:flex-start}
+  .logo .sym{width:30px;height:27px}
+  .contact{flex-wrap:wrap;gap:4px 14px}
+  .main1,.main3{grid-template-columns:1fr;gap:16px}
+  .why{gap:16px}
+  .prob h1{font-size:calc(var(--u)*3.4)}
+  .pains{gap:8px}
+  .verdict{margin-top:14px}
+  table.ct{font-size:calc(var(--u)*1.05)}
+  .ct th,.ct td{padding:5px 4px}
+  .save{grid-template-columns:1fr;gap:10px}
+  .save-h{flex-wrap:wrap}
+  .yr{border-left:0;border-top:2px dashed #EADFCB;padding:10px 0 0}
+  .offer,.trust{flex-wrap:wrap}
+  .chips{flex-wrap:wrap}
+  .chip{white-space:normal}
+  .offer .after{white-space:normal}
+  .steps{grid-template-columns:1fr 1fr;row-gap:26px}
+  .st::after{display:none}
+  .bens{grid-template-columns:1fr 1fr}
+  .feat{grid-template-columns:1fr 1fr;grid-template-rows:none}
+  .phones{margin-top:16px}
+  .trust .slogan{margin-left:0}
+}
+/* ---------- TEAM GUIDE ---------- */
+.guide{max-width:1000px;margin:0 auto;padding:8px 20px 60px;font-size:15px;line-height:1.5}
+.ghero{background:var(--navy);color:#fff;border-radius:18px;padding:24px 28px;box-shadow:6px 6px 0 var(--sun)}
+.ghero .k{color:var(--sun);letter-spacing:.18em;font-weight:800;font-size:11.5px}
+.ghero h2{font-size:27px;margin:8px 0 6px;letter-spacing:-.03em}
+.ghero p{margin:0;color:#D0D8E6;max-width:72ch}
+.guide h3{font-size:17px;color:var(--navy);margin:28px 0 10px}
+.show{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.show>div{background:#fff;border:2px solid var(--navy);box-shadow:4px 4px 0 var(--navy);border-radius:14px;padding:14px}
+.show .L{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:24px;font-weight:900;color:#fff}
+.show h4{margin:8px 0 2px;color:var(--navy);font-size:15px}
+.show .t{font-size:11.5px;color:var(--soft);font-weight:700;letter-spacing:.06em}
+.show ul{margin:8px 0 0;padding-left:16px;font-size:13.5px}
+.show li{margin:3px 0}
+.say{background:#fff;border-left:5px solid var(--sun);border-radius:0 10px 10px 0;padding:10px 14px;font-size:14.5px;margin:6px 0;font-style:italic;color:#2A3550}
+table.gt{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:13.5px}
+.gt th{background:#F6EFE1;text-align:left;padding:9px 12px;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--navy)}
+.gt td{padding:9px 12px;border-top:1px solid var(--line);vertical-align:top}
+.gt td:first-child{font-weight:700;color:var(--navy);width:30%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.box h4{margin:0 0 6px;color:var(--navy)}
+.box ul{margin:0;padding-left:18px;font-size:13.5px}
+.box.no{border-left:6px solid var(--chilli)}.box.yes{border-left:6px solid var(--jade)}.box.warn{border-left:6px solid var(--sun);background:#FFF8E8}
+.foot{margin-top:24px;font-size:12px;color:var(--soft)}
+@media screen and (max-width:760px){.show,.two{grid-template-columns:1fr}}
+@page{size:297mm 167mm;margin:0}
+@media print{
+  html,body{background:#fff}.controls{display:none}
+  .stage{padding:0;display:block}
+  .slide{width:297mm;height:167mm;aspect-ratio:auto;border-radius:0;box-shadow:none;break-after:page}
+  .view{display:block!important}.guide{max-width:none;padding:10mm 14mm}
+  .box,.show>div,tr{break-inside:avoid}
+  .ring{animation:none}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<svg class="sprite" aria-hidden="true">
+  <symbol id="logo" viewBox="3 5 215 195"><g transform="translate(0.000000,201.000000) scale(0.012500,-0.012500)"
+fill="#081B37" stroke="none">
+<path d="M9905 15635 c-16 -2 -156 -11 -310 -20 -423 -24 -519 -33 -629 -60
+-56 -13 -156 -31 -224 -40 -67 -9 -151 -25 -185 -36 -34 -10 -122 -31 -195
+-44 -74 -14 -150 -32 -170 -41 -20 -8 -76 -24 -125 -34 -50 -11 -118 -31 -152
+-45 -35 -13 -87 -30 -116 -36 -30 -6 -74 -22 -99 -34 -25 -13 -73 -31 -105
+-40 -33 -10 -82 -29 -109 -42 -27 -14 -72 -32 -100 -40 -27 -8 -79 -30 -115
+-48 -36 -18 -77 -36 -91 -40 -14 -4 -47 -20 -75 -35 -27 -15 -74 -35 -104 -45
+-30 -10 -70 -28 -89 -41 -19 -13 -53 -29 -76 -35 -22 -6 -56 -22 -74 -36 -19
+-14 -57 -34 -84 -44 -28 -10 -61 -27 -72 -38 -12 -11 -43 -29 -71 -41 -27 -12
+-59 -30 -70 -40 -11 -10 -40 -27 -65 -38 -25 -11 -59 -30 -75 -44 -17 -14 -49
+-35 -72 -46 -23 -12 -45 -26 -48 -32 -4 -6 -28 -21 -54 -34 -26 -14 -53 -32
+-61 -41 -8 -9 -34 -28 -59 -41 -47 -26 -117 -72 -181 -119 -19 -15 -55 -40
+-80 -56 -87 -57 -137 -95 -213 -159 -42 -36 -102 -85 -133 -110 -225 -181
+-713 -643 -888 -842 -16 -18 -63 -69 -104 -113 -41 -44 -90 -102 -108 -130
+-19 -27 -55 -75 -79 -105 -76 -92 -129 -160 -152 -193 -12 -18 -36 -50 -53
+-72 -35 -45 -65 -88 -109 -155 -16 -25 -41 -61 -56 -80 -47 -64 -94 -135 -119
+-182 -14 -26 -30 -49 -36 -53 -6 -4 -22 -30 -37 -58 -14 -29 -36 -65 -48 -82
+-13 -16 -30 -47 -39 -68 -9 -22 -26 -51 -39 -67 -13 -15 -30 -43 -37 -61 -7
+-19 -23 -47 -34 -63 -23 -32 -62 -106 -121 -225 -20 -41 -44 -85 -55 -98 -10
+-13 -26 -47 -36 -75 -9 -29 -30 -72 -45 -97 -16 -25 -29 -50 -29 -57 0 -7 -15
+-41 -34 -77 -19 -36 -40 -84 -46 -108 -6 -24 -23 -63 -37 -87 -13 -24 -33 -75
+-44 -114 -11 -38 -30 -91 -43 -116 -13 -26 -31 -78 -40 -116 -9 -38 -25 -85
+-36 -106 -10 -20 -28 -74 -40 -120 -12 -46 -30 -100 -41 -121 -10 -21 -28 -76
+-39 -122 -10 -46 -28 -108 -40 -137 -11 -29 -29 -103 -40 -165 -10 -62 -28
+-142 -39 -178 -11 -35 -27 -129 -36 -208 -9 -79 -25 -185 -35 -236 -101 -490
+-98 -1597 5 -2118 13 -66 29 -165 35 -220 7 -55 21 -125 31 -155 11 -30 29
+-108 40 -174 11 -65 28 -135 38 -155 10 -20 28 -78 40 -129 11 -51 30 -110 41
+-131 10 -21 29 -74 40 -116 12 -43 32 -96 45 -119 13 -23 31 -70 40 -106 9
+-36 25 -80 36 -98 10 -18 26 -58 35 -90 9 -31 29 -79 44 -107 15 -27 35 -76
+45 -109 9 -32 27 -75 40 -95 12 -20 30 -59 39 -87 9 -29 26 -60 37 -70 11 -9
+26 -41 35 -70 8 -29 24 -64 35 -78 11 -14 31 -53 44 -85 13 -33 34 -75 47 -93
+14 -18 31 -49 38 -68 8 -19 24 -48 37 -64 13 -15 31 -45 39 -65 8 -20 28 -52
+43 -71 15 -19 35 -48 43 -65 36 -68 98 -156 193 -274 20 -24 43 -58 52 -75 9
+-17 39 -57 66 -89 50 -57 95 -74 133 -49 61 40 56 161 -10 239 -14 17 -32 46
+-38 65 -6 18 -21 47 -33 63 -23 33 -67 109 -128 225 -21 41 -42 80 -47 85 -4
+6 -22 45 -40 87 -17 42 -38 82 -46 89 -8 6 -21 35 -29 64 -9 28 -27 67 -41 86
+-13 18 -31 56 -39 84 -9 27 -26 66 -40 86 -13 20 -31 65 -40 99 -9 35 -27 84
+-40 109 -39 76 -45 211 -10 211 26 0 43 -29 50 -87 8 -67 27 -103 55 -103 21
+0 22 4 40 104 11 66 13 71 33 63 14 -5 37 -77 37 -115 0 -11 15 -39 34 -61 19
+-23 37 -54 40 -71 3 -16 8 -43 11 -58 3 -16 18 -38 34 -49 15 -12 32 -39 40
+-63 7 -23 25 -55 41 -72 16 -16 34 -46 41 -67 6 -20 24 -49 39 -66 15 -16 40
+-52 54 -80 15 -27 38 -66 51 -85 14 -19 43 -62 66 -95 139 -204 247 -349 301
+-407 20 -20 78 -25 78 -5 -1 31 -134 252 -290 482 -38 55 -60 101 -60 122 0
+10 -14 38 -30 62 -32 47 -40 91 -16 91 13 0 46 -56 46 -77 0 -5 14 -22 31 -39
+17 -16 40 -45 50 -64 29 -52 136 -191 223 -289 32 -36 82 -97 111 -136 68 -92
+89 -109 130 -109 41 0 65 19 65 51 0 26 -72 164 -96 184 -9 7 -25 31 -36 53
+-11 23 -29 50 -39 61 -10 11 -27 41 -38 66 -12 26 -28 53 -37 60 -10 8 -29 41
+-44 74 -15 33 -39 78 -54 99 -14 21 -26 46 -26 55 0 9 -10 35 -21 56 -80 149
+-128 248 -143 295 -10 30 -26 65 -37 78 -10 14 -28 55 -39 92 -11 37 -31 87
+-44 111 -13 24 -30 71 -37 104 -6 33 -24 83 -40 110 -15 28 -33 79 -39 114 -6
+36 -23 94 -36 130 -14 36 -32 104 -40 151 -8 47 -26 119 -39 160 -29 91 -32
+105 -49 250 -8 63 -24 151 -35 195 -12 44 -28 154 -36 245 -15 168 -39 370
+-55 470 -11 73 -12 591 0 705 5 50 13 135 19 190 6 55 18 195 26 310 9 121 26
+261 40 330 14 66 32 173 40 237 8 65 26 153 40 195 13 43 33 123 44 178 11 55
+29 123 40 152 12 29 29 92 40 141 11 49 31 116 45 149 13 32 32 90 40 126 9
+37 25 85 36 106 10 22 28 70 39 108 10 38 29 89 41 113 12 24 29 66 37 94 8
+28 30 78 49 112 19 33 34 68 34 77 0 8 15 44 33 79 19 35 40 81 47 103 7 22
+25 60 40 85 15 25 33 63 40 85 7 22 23 54 36 72 13 17 33 54 44 83 11 29 32
+67 45 84 14 18 30 48 37 67 6 19 26 55 44 82 18 26 36 57 40 70 4 12 22 44 40
+70 19 27 34 55 34 62 0 6 13 30 29 52 16 23 41 63 56 89 14 27 36 63 48 81 37
+53 81 125 100 162 11 20 31 50 47 66 15 17 33 41 40 55 7 14 24 39 37 55 13
+17 47 62 74 100 48 68 96 130 169 220 19 24 55 69 80 100 136 173 432 489 680
+725 160 152 283 265 329 302 50 40 71 56 185 146 22 18 64 48 91 67 28 19 61
+43 75 53 14 11 43 31 65 46 63 42 107 73 145 101 19 15 58 40 85 56 53 31 94
+59 161 108 22 17 56 37 75 45 19 8 51 28 73 45 21 17 44 31 51 31 6 0 36 18
+65 40 29 22 58 40 64 40 5 0 39 18 75 39 36 21 77 42 91 46 14 4 43 20 65 35
+22 15 58 33 79 40 22 7 60 26 85 42 25 16 68 35 94 43 26 8 59 23 74 35 14 11
+55 29 90 40 35 11 83 30 106 44 23 13 69 32 102 41 33 9 71 25 86 35 14 11 58
+28 97 38 57 15 82 29 120 63 60 57 93 70 287 119 113 29 206 45 315 55 85 8
+187 24 225 35 93 27 157 37 360 55 94 8 217 24 275 36 151 31 520 32 770 1 96
+-12 245 -28 330 -37 85 -9 207 -29 270 -45 63 -15 166 -35 228 -45 62 -9 138
+-25 170 -36 31 -11 105 -31 164 -44 59 -13 125 -33 147 -45 22 -11 71 -27 108
+-36 38 -8 85 -27 107 -40 50 -33 135 -44 156 -19 21 25 2 46 -63 71 -31 12
+-68 32 -83 43 -15 12 -50 28 -77 36 -28 8 -67 26 -87 39 -19 14 -64 32 -99 41
+-36 9 -81 25 -100 35 -20 10 -65 27 -101 38 -36 11 -90 31 -120 45 -30 13 -86
+30 -125 37 -38 7 -97 23 -129 36 -33 13 -96 30 -142 38 -46 8 -118 26 -161 40
+-43 13 -139 32 -213 41 -74 9 -173 27 -220 40 -153 44 -912 100 -1075 80z
+m-6407 -9943 c-3 -14 -6 -14 -16 6 -7 12 -10 27 -6 33 9 15 27 -16 22 -39z
+m81 -93 c14 -41 14 -96 0 -105 -21 -13 -39 23 -46 90 -6 67 -6 68 14 57 12 -6
+26 -25 32 -42z M15322 5292 c-18 -17 -35 -47 -42 -73 -12 -46 -66 -174 -125
+-294 -18 -38 -55 -115 -82 -169 -26 -55 -56 -109 -65 -122 -10 -12 -31 -51
+-47 -87 -16 -36 -35 -68 -41 -72 -7 -4 -23 -31 -36 -59 -13 -28 -39 -72 -56
+-97 -33 -46 -45 -65 -103 -165 -16 -28 -43 -71 -60 -96 -32 -49 -54 -84 -95
+-153 -28 -46 -60 -87 -172 -216 -43 -50 -78 -94 -78 -98 0 -5 -17 -27 -37 -49
+-21 -21 -58 -65 -83 -96 -25 -32 -69 -83 -99 -114 -29 -31 -86 -95 -127 -142
+-79 -91 -251 -257 -405 -389 -51 -45 -110 -97 -130 -114 -20 -18 -62 -52 -94
+-77 -32 -25 -79 -64 -107 -87 -27 -24 -53 -43 -58 -43 -5 0 -29 -17 -53 -37
+-24 -21 -57 -46 -73 -56 -30 -18 -71 -46 -138 -94 -21 -15 -57 -38 -79 -51
+-22 -13 -55 -36 -73 -52 -18 -15 -43 -31 -56 -35 -13 -4 -36 -19 -52 -32 -17
+-14 -53 -35 -80 -47 -28 -13 -57 -30 -64 -39 -8 -9 -38 -25 -66 -36 -29 -11
+-70 -31 -90 -45 -20 -13 -54 -30 -74 -37 -20 -6 -55 -24 -77 -40 -23 -15 -61
+-32 -85 -39 -25 -6 -65 -24 -90 -40 -25 -15 -72 -36 -105 -45 -33 -9 -71 -25
+-86 -35 -14 -11 -61 -29 -105 -40 -43 -12 -93 -30 -110 -41 -17 -10 -71 -28
+-119 -40 -49 -11 -105 -29 -125 -39 -20 -10 -72 -26 -115 -34 -44 -9 -125 -29
+-180 -45 -128 -37 -501 -99 -730 -121 -441 -42 -1129 -22 -1386 40 -46 11
+-144 29 -217 40 -73 11 -154 29 -180 40 -53 22 -106 35 -174 45 -27 3 -76 19
+-110 34 -35 16 -92 34 -128 40 -36 7 -83 23 -106 36 -22 13 -63 29 -90 36 -27
+6 -76 26 -109 44 -33 18 -80 38 -105 45 -25 6 -60 23 -78 36 -31 24 -60 37
+-113 48 -14 3 -43 19 -64 36 -21 16 -56 35 -79 41 -22 6 -59 23 -81 38 -22 16
+-57 34 -77 40 -20 7 -53 25 -73 41 -20 16 -53 34 -73 41 -20 6 -50 24 -67 40
+-16 15 -52 37 -80 49 -27 12 -59 30 -70 40 -11 11 -37 26 -56 34 -20 8 -50 27
+-67 41 -17 14 -47 32 -69 41 -21 9 -51 28 -68 44 -43 39 -102 57 -123 37 -20
+-21 0 -53 60 -96 155 -110 227 -159 302 -206 27 -16 65 -44 85 -61 20 -17 57
+-38 82 -47 25 -10 56 -29 69 -42 13 -13 47 -31 76 -40 34 -10 59 -24 72 -43
+14 -19 37 -31 78 -42 89 -23 102 -60 22 -62 -60 -1 -83 8 -96 37 -9 20 -21 25
+-73 31 -54 6 -67 12 -93 40 -23 25 -44 36 -80 43 -36 7 -55 17 -73 39 -13 18
+-37 33 -56 37 -17 4 -45 20 -62 35 -33 32 -74 50 -109 50 -15 0 -33 13 -50 34
+-14 19 -40 39 -58 45 -18 6 -46 24 -61 41 -37 38 -90 43 -85 8 2 -15 16 -29
+40 -40 21 -10 44 -31 53 -47 15 -29 23 -34 80 -46 19 -3 36 -16 47 -35 12 -21
+29 -32 62 -41 35 -9 50 -19 65 -45 11 -19 26 -34 33 -34 42 0 88 -22 94 -45 6
+-24 37 -38 104 -47 17 -2 30 -13 39 -35 14 -32 35 -43 84 -43 41 0 67 -17 67
+-44 0 -24 -29 -36 -86 -36 -31 0 -41 -20 -19 -37 32 -23 92 -17 111 12 15 23
+22 25 88 25 82 0 99 -8 94 -41 -3 -21 -10 -25 -62 -31 -96 -12 -95 -53 0 -64
+40 -5 59 -2 92 15 67 34 104 21 63 -23 -40 -43 -15 -67 85 -84 34 -6 88 -24
+120 -40 33 -16 84 -37 114 -47 57 -18 206 -74 273 -102 21 -9 43 -25 49 -36
+16 -31 -192 -16 -242 18 -20 14 -71 31 -123 41 -59 11 -102 26 -132 46 -31 20
+-67 33 -124 42 -64 10 -85 18 -104 38 -20 21 -37 27 -96 33 -64 6 -76 11 -106
+40 -26 27 -44 35 -90 40 -43 6 -66 15 -91 37 -19 17 -55 36 -81 44 -26 8 -61
+27 -78 43 -16 16 -49 34 -73 41 -23 6 -57 23 -75 39 -17 15 -55 36 -83 45 -28
+9 -62 28 -75 42 -13 13 -48 32 -78 41 -31 9 -63 26 -73 38 -10 12 -38 28 -64
+34 -28 7 -58 24 -74 41 -30 33 -76 48 -92 32 -15 -15 5 -38 51 -62 20 -10 47
+-30 60 -44 13 -14 40 -31 60 -37 20 -6 52 -26 71 -44 19 -18 53 -41 75 -50 22
+-9 51 -27 65 -40 14 -13 45 -29 69 -35 24 -6 60 -24 80 -40 20 -15 59 -33 88
+-40 35 -8 57 -19 67 -35 15 -22 35 -30 116 -49 17 -3 32 -18 42 -39 16 -33 19
+-34 83 -39 60 -5 70 -9 93 -38 23 -27 36 -33 94 -40 78 -9 83 -12 103 -49 13
+-26 21 -29 84 -35 100 -10 153 -60 71 -67 -71 -6 -102 1 -133 33 -28 28 -40
+32 -92 35 -86 6 -102 10 -128 39 -17 18 -45 31 -88 41 -39 9 -74 24 -90 39
+-17 16 -46 28 -88 35 -44 8 -73 20 -95 39 -17 15 -56 35 -86 43 -31 9 -66 27
+-79 41 -13 14 -45 30 -71 36 -27 6 -56 20 -66 31 -9 10 -42 28 -73 40 -31 11
+-70 31 -87 44 -18 13 -57 35 -88 49 -31 14 -70 36 -88 49 -18 14 -51 34 -73
+46 -22 12 -52 30 -66 42 -70 56 -155 53 -133 -5 6 -16 128 -117 163 -135 11
+-7 59 -40 105 -74 83 -60 136 -96 220 -147 23 -14 61 -40 85 -58 24 -17 49
+-32 55 -32 6 0 37 -18 70 -40 32 -22 64 -40 71 -40 7 0 35 -15 61 -33 27 -19
+65 -39 85 -46 19 -6 59 -27 89 -46 30 -19 61 -35 70 -35 9 0 37 -14 64 -30 26
+-17 75 -42 108 -55 34 -14 69 -32 78 -40 9 -8 41 -23 71 -34 30 -10 74 -28 97
+-40 23 -12 70 -29 105 -37 34 -9 94 -29 132 -44 39 -15 107 -35 152 -44 46 -9
+104 -26 130 -37 26 -11 82 -27 124 -35 42 -8 109 -26 150 -39 41 -14 117 -32
+169 -40 52 -8 149 -26 215 -40 458 -99 1437 -99 1902 1 62 13 159 31 215 39
+57 8 136 26 177 39 41 14 109 32 153 41 43 8 100 24 126 35 26 11 87 29 135
+40 49 11 108 31 131 45 23 13 66 29 96 36 30 6 78 23 105 38 28 15 73 33 100
+40 28 7 69 24 93 37 24 14 66 32 95 41 29 8 72 27 97 43 25 16 64 33 86 39 23
+6 58 23 79 37 21 14 56 32 78 41 22 9 62 31 90 50 27 18 55 33 62 33 6 0 32
+15 56 33 24 18 63 41 86 51 23 10 50 28 60 38 10 11 31 25 48 33 17 7 44 25
+61 40 16 15 45 35 64 45 19 10 50 32 69 49 19 17 40 31 46 31 6 0 27 16 47 34
+20 19 52 43 70 52 18 9 48 30 66 45 18 16 37 29 42 29 8 0 56 38 150 120 25
+22 90 78 145 125 55 47 119 103 143 123 68 59 314 302 363 358 24 29 67 80 94
+114 28 35 82 102 122 149 104 124 138 167 199 251 86 120 102 142 139 190 19
+25 43 61 52 80 10 19 30 51 45 72 16 20 35 56 43 79 9 24 24 53 34 64 10 11
+32 48 50 82 80 160 96 190 116 218 13 17 28 47 34 67 7 20 24 54 38 75 14 21
+34 61 43 88 9 28 31 72 48 98 16 26 33 64 37 84 4 20 18 59 32 87 14 27 32 72
+40 100 8 28 26 71 39 96 13 25 37 83 53 130 46 133 106 292 125 327 9 18 23
+65 30 105 8 40 22 91 31 112 34 79 -12 115 -73 58z m-7786 -3573 c3 -6 0 -15
+-7 -20 -21 -14 -53 -6 -57 14 -4 20 52 25 64 6z m780 -550 c20 -16 8 -29 -29
+-29 -37 0 -78 19 -85 39 -6 17 91 9 114 -10z m-501 -4 c0 -12 -68 -19 -102
+-11 -47 12 -23 27 40 24 34 -2 62 -7 62 -13z m890 -59 c151 -36 146 -56 -11
+-56 -87 0 -105 3 -125 20 -24 20 -24 20 -5 35 25 19 64 19 141 1z M3607 5223
+c-26 -25 1 -126 44 -165 17 -16 29 -37 29 -52 0 -37 18 -78 45 -104 13 -12 29
+-40 35 -62 6 -21 21 -52 34 -67 13 -15 33 -50 44 -76 12 -26 30 -59 41 -73 11
+-14 27 -47 36 -73 8 -27 27 -59 41 -72 14 -13 34 -43 44 -67 11 -24 31 -57 45
+-74 14 -16 25 -35 25 -42 0 -7 17 -33 38 -57 21 -24 45 -56 55 -71 17 -27 74
+-64 84 -54 15 14 -12 87 -48 131 -21 26 -39 51 -39 56 0 4 -13 23 -29 41 -15
+18 -39 53 -51 78 -13 25 -33 59 -46 76 -13 17 -29 46 -35 65 -6 19 -25 51 -41
+72 -16 21 -36 57 -44 82 -9 24 -26 51 -40 59 -15 10 -28 33 -35 62 -8 32 -22
+53 -45 71 -25 19 -34 34 -35 57 -2 53 -14 79 -44 96 -27 15 -31 22 -36 81 -3
+36 -9 70 -13 77 -8 13 -48 16 -59 5z M6580 1960 c0 -5 7 -10 15 -10 8 0 15 5
+15 10 0 6 -7 10 -15 10 -8 0 -15 -4 -15 -10z M6695 1880 c3 -5 15 -10 26 -10
+10 0 19 5 19 10 0 6 -12 10 -26 10 -14 0 -23 -4 -19 -10z M6840 1806 c0 -11
+10 -16 31 -16 38 0 35 24 -4 28 -19 2 -27 -1 -27 -12z M6963 1734 c-8 -21 14
+-34 58 -34 36 0 50 13 42 38 -7 19 -92 16 -100 -4z"/>
+</g>
+<g transform="translate(0.000000,201.000000) scale(0.012500,-0.012500)"
+fill="#BC9463" stroke="none">
+<path d="M14905 12860 c-9 -15 -23 -164 -30 -325 -8 -181 -24 -369 -35 -421
+-5 -23 -21 -121 -35 -219 -28 -204 -95 -535 -129 -645 -13 -41 -29 -100 -36
+-130 -7 -30 -23 -75 -37 -100 -14 -25 -34 -69 -44 -98 -10 -30 -32 -72 -49
+-95 -16 -22 -30 -47 -30 -55 0 -8 -39 -52 -86 -98 -74 -71 -104 -92 -199 -139
+-61 -30 -120 -55 -129 -55 -10 0 -53 -15 -95 -34 -52 -23 -104 -38 -166 -46
+-49 -6 -114 -20 -145 -31 -96 -35 -112 -39 -270 -59 -85 -10 -188 -29 -229
+-40 -42 -12 -162 -30 -270 -41 -306 -30 -381 -48 -381 -89 0 -27 18 -30 235
+-46 215 -16 280 -24 408 -53 45 -11 109 -22 142 -26 114 -11 270 -37 320 -51
+28 -8 100 -24 160 -35 113 -20 361 -99 405 -129 14 -10 48 -29 76 -43 105 -53
+279 -255 306 -355 5 -20 22 -64 38 -97 18 -37 33 -92 40 -142 6 -45 22 -108
+35 -141 13 -33 33 -109 44 -169 11 -59 29 -142 40 -183 11 -41 27 -127 35
+-190 51 -385 67 -528 81 -720 19 -249 27 -290 56 -290 11 0 23 10 29 24 9 26
+35 248 45 391 11 168 35 435 46 512 30 222 91 567 108 605 10 25 24 71 31 104
+25 126 32 150 52 189 11 22 28 65 38 95 41 135 227 325 357 366 22 7 58 24 80
+38 21 13 65 32 99 40 34 9 85 27 115 40 30 13 105 34 168 46 63 12 130 28 149
+36 19 8 93 25 166 38 72 14 181 36 241 49 154 35 168 37 653 64 86 5 111 19
+81 48 -23 21 -264 64 -454 80 -100 8 -212 24 -250 34 -73 20 -142 31 -335 55
+-69 9 -139 24 -175 39 -33 14 -106 32 -162 41 -58 9 -125 27 -155 41 -29 13
+-72 29 -94 35 -23 5 -57 21 -77 34 -20 14 -55 33 -79 44 -91 40 -229 169 -244
+226 -3 15 -22 49 -40 76 -18 27 -36 61 -40 77 -3 15 -21 55 -40 89 -24 45 -36
+81 -43 142 -6 45 -21 110 -35 145 -31 79 -32 87 -50 242 -9 72 -27 173 -41
+225 -26 97 -63 406 -85 700 -14 180 -35 364 -45 379 -8 14 -32 14 -40 1z
+M11805 5413 c-637 -13 -1391 -62 -1531 -99 -33 -9 -140 -26 -239 -39 -100 -13
+-228 -35 -285 -49 -58 -13 -156 -30 -219 -36 -63 -7 -150 -23 -195 -36 -44
+-13 -126 -31 -181 -40 -55 -8 -134 -26 -175 -39 -41 -13 -111 -31 -154 -40
+-44 -9 -99 -26 -123 -36 -24 -10 -86 -26 -136 -35 -51 -9 -122 -29 -158 -45
+-36 -16 -99 -33 -140 -40 -41 -6 -103 -24 -139 -39 -36 -16 -94 -36 -130 -45
+-36 -8 -90 -27 -120 -40 -30 -13 -92 -31 -138 -39 -45 -9 -106 -27 -135 -40
+-29 -14 -81 -30 -117 -36 -36 -6 -90 -24 -120 -39 -30 -16 -82 -34 -115 -41
+-33 -6 -77 -23 -98 -36 -20 -13 -65 -31 -100 -39 -35 -8 -94 -30 -131 -50 -37
+-19 -78 -35 -91 -35 -13 0 -52 -15 -88 -34 -36 -19 -84 -40 -108 -46 -24 -6
+-69 -24 -99 -40 -30 -15 -75 -33 -100 -40 -24 -7 -69 -24 -100 -40 -30 -15
+-82 -35 -115 -45 -33 -9 -78 -27 -100 -40 -22 -13 -65 -30 -96 -39 -31 -9 -67
+-25 -81 -36 -15 -11 -53 -28 -86 -39 -33 -10 -73 -27 -89 -38 -15 -11 -53 -28
+-83 -38 -30 -10 -75 -30 -99 -46 -25 -16 -49 -29 -55 -29 -9 0 -304 -142 -448
+-216 -37 -19 -74 -34 -82 -34 -17 0 -372 -180 -424 -215 -20 -14 -41 -25 -47
+-25 -14 0 -225 -107 -244 -124 -9 -7 -36 -24 -61 -36 -25 -13 -58 -33 -75 -45
+-16 -12 -39 -25 -50 -29 -22 -8 -125 -67 -217 -125 -32 -20 -87 -54 -123 -76
+-37 -22 -96 -59 -133 -82 -36 -24 -75 -46 -86 -49 -12 -4 -41 -22 -65 -40 -24
+-19 -49 -34 -56 -34 -7 0 -35 -18 -61 -40 -27 -22 -54 -40 -60 -40 -6 0 -31
+-15 -55 -34 -24 -18 -63 -43 -87 -55 -23 -12 -42 -25 -42 -30 0 -5 -24 -21
+-53 -35 -29 -13 -61 -33 -70 -44 -10 -11 -33 -26 -50 -33 -18 -7 -48 -26 -67
+-44 -19 -17 -55 -44 -80 -59 -25 -15 -72 -47 -105 -71 -33 -25 -73 -53 -88
+-62 -16 -10 -45 -31 -65 -46 -21 -16 -53 -37 -72 -47 -19 -10 -44 -28 -55 -40
+-11 -12 -33 -29 -49 -37 -35 -18 -172 -119 -181 -133 -3 -6 -30 -26 -58 -45
+-57 -39 -86 -60 -167 -123 -122 -94 -147 -114 -182 -144 -20 -17 -48 -38 -61
+-47 -12 -9 -32 -24 -43 -34 -10 -9 -46 -40 -79 -68 -33 -28 -76 -65 -96 -83
+-19 -17 -66 -56 -104 -86 -38 -30 -81 -66 -95 -80 -46 -47 -216 -195 -281
+-245 -35 -27 -154 -138 -264 -246 -110 -108 -238 -232 -285 -275 -204 -189
+-238 -233 -213 -273 24 -38 111 -5 209 80 25 22 51 39 58 39 7 0 23 12 37 26
+25 28 92 75 188 134 104 63 120 74 214 143 50 38 110 78 132 89 22 11 56 32
+75 47 19 14 44 33 56 41 12 8 77 60 145 115 68 55 142 114 165 130 98 70 220
+163 265 202 28 24 54 43 59 43 5 0 24 13 42 29 18 15 49 36 68 46 19 10 51 32
+72 49 20 17 61 51 92 76 31 25 79 64 107 88 27 23 54 42 59 42 5 0 24 13 42
+29 18 15 52 38 74 49 23 12 44 28 48 37 3 9 30 27 59 39 29 13 59 31 67 41 7
+9 35 27 61 40 25 13 49 31 53 40 3 9 27 25 53 37 27 11 61 32 77 45 15 13 43
+30 61 38 19 7 38 22 44 33 6 11 29 27 52 36 23 9 56 28 74 41 17 14 47 30 66
+36 19 7 48 27 65 45 28 30 94 50 94 28 0 -17 -25 -46 -53 -60 -18 -9 -51 -33
+-74 -53 -102 -86 -122 -102 -154 -115 -19 -8 -45 -26 -59 -41 -14 -15 -38 -34
+-55 -42 -16 -9 -47 -31 -68 -49 -20 -19 -44 -34 -51 -34 -8 0 -36 -18 -61 -40
+-26 -22 -59 -47 -74 -54 -15 -8 -34 -22 -42 -32 -7 -9 -34 -25 -59 -36 -25
+-11 -56 -30 -70 -42 -14 -13 -36 -30 -50 -37 -32 -17 -106 -71 -166 -121 -25
+-21 -49 -38 -54 -38 -5 0 -29 -17 -54 -37 -25 -21 -67 -55 -93 -75 -26 -21
+-70 -56 -98 -78 -27 -22 -53 -40 -57 -40 -4 0 -30 -19 -57 -42 -27 -24 -73
+-61 -102 -83 -29 -22 -95 -77 -147 -122 -52 -46 -98 -83 -103 -83 -5 0 -29
+-18 -53 -40 -46 -42 -78 -67 -161 -123 -66 -44 -215 -185 -215 -203 0 -23 25
+-16 63 18 20 18 59 51 87 73 28 22 67 54 88 71 20 17 53 39 72 49 19 10 50 31
+68 46 18 16 39 29 47 29 8 0 32 15 52 33 21 18 56 45 78 60 80 55 111 77 145
+102 43 32 119 82 176 115 24 14 54 35 66 47 24 22 62 51 133 100 22 15 58 42
+79 60 22 18 44 33 50 33 6 0 34 18 61 40 28 22 55 40 62 40 7 0 27 13 45 28
+18 16 58 45 88 65 30 21 84 58 120 83 101 73 250 175 430 294 162 108 250 167
+320 215 19 13 56 35 81 49 25 13 52 32 60 42 8 9 37 27 64 40 28 12 57 30 65
+40 8 9 38 27 65 39 28 13 59 33 70 45 11 12 37 31 58 41 21 11 46 28 57 39 11
+11 38 29 62 41 23 12 51 32 61 45 10 14 38 29 63 35 30 8 53 22 69 43 24 30
+26 30 52 16 36 -20 40 -43 11 -58 -13 -7 -31 -26 -40 -42 -11 -20 -29 -32 -58
+-40 -26 -7 -57 -27 -81 -51 -21 -21 -47 -39 -58 -39 -11 0 -35 -13 -53 -29
+-18 -15 -56 -40 -85 -54 -28 -15 -54 -31 -58 -37 -4 -6 -58 -45 -122 -88 -181
+-121 -182 -122 -313 -222 -68 -52 -148 -111 -176 -130 -47 -31 -112 -79 -308
+-225 -29 -22 -87 -67 -127 -100 -112 -91 -154 -122 -191 -141 -18 -9 -72 -51
+-119 -93 -47 -42 -106 -91 -130 -109 -24 -18 -78 -57 -119 -88 -41 -30 -185
+-163 -320 -295 -135 -132 -271 -265 -302 -295 -63 -61 -75 -94 -33 -94 16 0
+40 14 62 35 20 19 39 35 43 35 3 0 27 19 52 43 26 23 68 60 94 82 26 22 57 51
+70 64 13 12 39 35 57 50 19 14 67 53 107 86 121 100 261 208 331 255 71 48
+139 102 139 109 0 8 87 78 190 153 79 57 177 137 199 161 17 20 90 76 151 117
+21 14 54 39 74 55 94 77 113 92 148 115 21 14 38 28 38 32 0 3 21 20 47 37 82
+51 136 89 178 121 77 59 134 99 165 115 18 9 66 44 107 78 41 34 92 73 114 87
+21 14 44 33 51 42 14 17 110 82 168 113 45 24 170 147 170 167 0 8 10 23 23
+34 31 28 271 185 335 220 29 16 88 48 130 71 42 23 102 54 132 69 30 15 73 40
+95 55 22 15 59 32 81 38 23 6 52 19 65 29 13 10 53 35 89 56 124 71 200 127
+200 147 0 6 -18 18 -40 26 -53 21 -40 36 25 28 68 -9 112 11 145 66 37 60 101
+105 190 132 80 25 140 57 290 153 47 30 153 88 235 129 142 71 196 100 375
+202 134 76 457 230 520 248 14 4 43 18 65 30 22 13 51 26 65 30 14 3 61 24
+105 45 117 57 280 130 289 130 5 0 43 15 85 34 119 53 210 57 180 8 -14 -22
+-34 -32 -105 -51 -23 -6 -58 -24 -79 -41 -21 -16 -56 -35 -79 -41 -22 -6 -59
+-24 -81 -40 -22 -16 -63 -36 -91 -44 -29 -8 -58 -22 -65 -31 -8 -9 -45 -32
+-84 -50 -38 -18 -86 -42 -105 -53 -19 -12 -55 -31 -80 -43 -45 -21 -164 -82
+-230 -118 -32 -17 -67 -34 -240 -115 -97 -45 -280 -148 -395 -220 -38 -25 -90
+-54 -115 -66 -25 -12 -63 -35 -85 -51 -22 -16 -65 -44 -95 -63 -85 -53 -107
+-67 -178 -112 -37 -24 -91 -57 -121 -75 -29 -18 -72 -49 -95 -69 -45 -39 -125
+-96 -167 -119 -50 -27 -218 -162 -378 -303 -86 -77 -176 -153 -201 -170 -25
+-17 -82 -63 -127 -101 -45 -39 -105 -89 -133 -111 -109 -84 -154 -123 -238
+-201 -48 -44 -134 -123 -192 -174 -175 -157 -234 -214 -515 -495 -524 -526
+-784 -805 -827 -890 -9 -17 -25 -39 -37 -49 -21 -19 -29 -56 -12 -56 21 0 128
+100 455 425 193 193 367 363 386 380 19 16 83 72 141 125 58 52 130 113 159
+135 29 22 72 56 95 75 24 19 66 53 95 75 28 22 73 58 99 80 27 22 74 60 106
+85 76 60 143 113 184 147 18 15 49 37 67 49 19 11 44 31 56 43 28 26 98 81
+153 117 22 15 57 41 77 58 20 17 56 46 80 64 24 18 63 48 88 67 25 19 66 45
+91 59 25 13 51 32 59 41 7 9 30 25 49 36 20 11 56 35 81 54 86 66 126 94 145
+101 11 4 36 21 56 38 39 33 105 76 172 113 22 13 52 33 66 47 14 13 46 37 69
+52 94 62 150 100 188 127 76 54 139 93 173 107 18 7 46 24 61 37 16 13 45 30
+67 39 21 9 49 26 63 39 14 13 42 31 64 40 21 9 61 32 88 51 28 19 56 34 63 34
+6 0 31 14 54 31 24 17 62 36 86 43 24 8 60 27 81 43 22 17 53 35 69 41 17 5
+54 26 84 46 29 20 60 36 68 36 9 0 42 18 75 40 33 22 66 40 73 40 8 0 34 16
+59 35 25 19 57 37 71 41 15 4 48 21 73 39 26 18 59 35 72 39 14 4 48 23 75 41
+28 18 68 38 90 45 22 7 56 24 75 36 19 13 57 31 85 41 27 9 66 27 85 39 19 13
+61 32 92 43 31 11 76 31 100 44 24 14 61 30 83 37 22 7 63 25 90 40 28 15 72
+33 99 39 27 7 68 23 90 36 23 13 73 34 111 46 39 12 81 29 95 39 14 10 52 26
+85 35 33 9 80 30 105 45 25 15 63 31 85 35 22 4 69 22 105 40 36 18 89 38 118
+44 30 6 73 22 97 36 23 14 78 32 121 41 44 8 100 26 127 39 26 14 79 32 117
+40 39 8 92 26 118 39 26 13 85 31 132 41 47 9 110 27 140 40 30 13 107 32 170
+44 63 11 139 30 169 41 30 12 102 30 160 40 58 11 142 30 186 44 80 26 435 97
+575 116 41 6 100 15 130 20 194 34 574 56 1154 65 208 3 415 11 460 16 44 5
+111 12 148 16 38 3 65 10 62 15 -4 5 -16 7 -28 4 -11 -3 -57 3 -101 14 -245
+59 -602 77 -1280 63z m-6548 -2240 c5 -14 -33 -27 -48 -17 -9 5 -6 11 7 21 20
+14 36 13 41 -4z m-462 -233 c12 -19 -15 -39 -60 -46 -36 -5 -48 -12 -64 -39
+-15 -26 -31 -36 -73 -49 -32 -9 -65 -27 -82 -45 -21 -21 -45 -34 -85 -42 -31
+-6 -69 -22 -85 -36 -31 -26 -71 -28 -71 -3 0 9 18 21 41 29 29 10 47 25 59 47
+16 31 73 64 109 64 7 0 19 7 27 16 18 22 78 50 122 57 21 3 51 17 68 31 31 26
+82 35 94 16z m-1167 -572 c-3 -7 -15 -15 -28 -16 -21 -3 -22 -2 -11 12 16 19
+44 21 39 4z m-104 -57 c10 -15 -19 -41 -59 -55 -47 -17 -51 -15 -34 16 22 41
+77 65 93 39z m-114 -81 c0 -19 -40 -50 -65 -50 -29 0 -32 11 -7 32 29 26 72
+36 72 18z"/>
+</g></symbol>
+  <symbol id="i-pound" viewBox="0 0 24 24"><path d="M16.5 7a3.7 3.7 0 0 0-7 1.7V18.5M6.5 13h7M6 18.5h11"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3.5 8h3.5l1.5-2.5h7L17 8h3.5v11.5h-17z"/><circle cx="12" cy="13.5" r="3.5"/></symbol>
+  <symbol id="i-qr" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1"/><path d="M14 14h2.5v2.5H14zM19 14h1.5M14 19.5h1.5M18.5 18.5h2v2M6 6h1.5v1.5H6zM16.5 6H18v1.5h-1.5zM6 16.5h1.5V18H6z"/></symbol>
+  <symbol id="i-trend" viewBox="0 0 24 24"><path d="M3.5 17.5l5.5-5.5 4 3.5 7.5-8"/><path d="M15 7.5h5.5V13"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></symbol>
+  <symbol id="i-call" viewBox="0 0 24 24"><path d="M5 3.5h3.5l1.7 4.3-2.2 1.4a11 11 0 0 0 6.8 6.8l1.4-2.2 4.3 1.7V19a1.5 1.5 0 0 1-1.5 1.5A16.5 16.5 0 0 1 3.5 5 1.5 1.5 0 0 1 5 3.5z"/><path d="M15 3.5l5 5M20 3.5l-5 5"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="2"/><path d="M2.5 9.5h19M6 15h4"/></symbol>
+  <symbol id="i-printer" viewBox="0 0 24 24"><path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="7.5" rx="1.5"/><path d="M7 14h10v6.5H7z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8-5.3-2.8-5.3 2.8 1-5.8-4.2-4.1 5.9-.9z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+  <symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-staff" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M16 5.3a3 3 0 0 1 0 5.6M17.5 14a5 5 0 0 1 3 5"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 4v16h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5L6 21z"/><path d="M9 8h6M9 12h6M9 16h3"/></symbol>
+  <symbol id="i-bento" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M12 6v13M3 12.5h9"/></symbol>
+  <symbol id="i-pair" viewBox="0 0 24 24"><circle cx="8.5" cy="12" r="5"/><circle cx="15.5" cy="12" r="5"/></symbol>
+  <symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 9.5L12 4l9 5.5M5.5 10.5v6.5M10 10.5v6.5M14 10.5v6.5M18.5 10.5v6.5M3 20h18"/></symbol>
+  <symbol id="i-lang" viewBox="0 0 24 24"><path d="M3.5 5h9M8 3v2M6 5c0 4 2.5 7 5.5 8.5M10.5 5c-.5 4-3 7-6 8.5"/><path d="M13 21l3.7-8.5 3.8 8.5M14.4 18h4.7"/></symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3.5" y="9" width="17" height="11.5" rx="1.5"/><path d="M12 9v11.5M3.5 13.5h17M12 9C11 6 7 5 7 7.5S12 9 12 9zM12 9c1-3 5-4 5-1.5S12 9 12 9z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.5 3.4 5.5 3.4 8.5s-1 6-3.4 8.5c-2.4-2.5-3.4-5.5-3.4-8.5s1-6 3.4-8.5z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+  <symbol id="i-hand" viewBox="0 0 24 24"><path d="M7 11V5.5a1.5 1.5 0 0 1 3 0V11M10 10V4a1.5 1.5 0 0 1 3 0v6M13 10V5a1.5 1.5 0 0 1 3 0v6M16 10.5V8a1.5 1.5 0 0 1 3 0v5.5c0 4-2.5 7-6.5 7-3 0-4.5-1.5-6-4L4 13a1.6 1.6 0 0 1 2.7-1.6L8 13"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3c.6 4.5 2.5 6.4 7 7-4.5.6-6.4 2.5-7 7-.6-4.5-2.5-6.4-7-7 4.5-.6 6.4-2.5 7-7zM19 16c.2 1.6.9 2.3 2.5 2.5-1.6.2-2.3.9-2.5 2.5-.2-1.6-.9-2.3-2.5-2.5 1.6-.2 2.3-.9 2.5-2.5z"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.5v.01"/></symbol>
+</svg>
+
+<div class="controls">
+  <div class="seg" id="viewSeg"><button data-view="p1" class="on">1 · Why us</button><button data-view="p2">2 · How it works</button><button data-view="p3">3 · Inside the app</button></div>
+  <div class="seg" id="langSeg"><button data-lang="en" class="on">English</button><button data-lang="zh">繁體中文</button></div>
+</div>
+
+<!-- ======================= PAGE 1 · WHY US ======================= -->
+<section class="view" id="v-p1"><div class="stage">
+<article class="slide" aria-label="Why Starbridge">
+  <div class="top">
+    <a class="logo" href="https://starbridgeai.co.uk"><svg class="sym"><use href="#logo"/></svg><span class="word">STARBRIDGE</span><span class="cn">星橋</span><span class="eats">EATS</span></a>
+    <div class="contact"><a href="https://starbridgeai.co.uk"><svg class="i"><use href="#i-globe"/></svg>starbridgeai.co.uk</a><a href="mailto:starbridgeai@gmail.com"><svg class="i"><use href="#i-mail"/></svg>starbridgeai@gmail.com</a></div>
+  </div>
+
+  <div class="main1">
+    <div class="prob">
+      <div class="kick"><svg class="i"><use href="#i-alert"/></svg><span class="en">THE PROBLEM</span><span class="zh">問題所在</span></div>
+      <h1><span class="en">Running a takeaway today <em>leaks money</em> everywhere.</span><span class="zh">今日開外賣店，<em>處處都在漏錢</em></span></h1>
+      <div class="pains">
+        <div class="pain"><div class="ic"><svg class="i"><use href="#i-pound"/></svg></div><div><b><span class="en">The apps take £3–£7 of every £20</span><span class="zh">每 £20 訂單，平台抽走 £3–£7</span></b><span class="en">Up to 30% + VAT, on every single order</span><span class="zh">最高 30% + VAT，張張單都抽</span></div><p class="tg">FRONT</p></div>
+        <div class="pain"><div class="ic"><svg class="i"><use href="#i-staff"/></svg></div><div><b><span class="en">Your regulars become the app’s customers</span><span class="zh">熟客變成平台的客</span></b><span class="en">They order through Just Eat, not through you</span><span class="zh">佢哋經 Just Eat 落單，唔係直接搵您</span></div><p class="tg">FRONT</p></div>
+        <div class="pain"><div class="ic"><svg class="i"><use href="#i-call"/></svg></div><div><b><span class="en">Friday phones nobody can answer</span><span class="zh">週五電話響不停，冇人得閒聽</span></b><span class="en">Missed calls are lost orders</span><span class="zh">漏接一個電話 = 少一張單</span></div><p class="tg">FRONT</p></div>
+        <div class="pain"><div class="ic"><svg class="i"><use href="#i-receipt"/></svg></div><div><b><span class="en">Supplier bills in a shoebox</span><span class="zh">供應商單據塞滿一盒</span></b><span class="en">Prices creep up and you can’t see your real profit</span><span class="zh">成本慢慢加，真正賺幾多都唔知</span></div><p class="tg bk">BACK</p></div>
+      </div>
+      <div class="verdict">
+        <p><span class="en">Other ordering websites fix the front.<br><span class="lite">Starbridge fixes it </span>front to back.</span><span class="zh">其他點餐網站只解決前台。<br><span class="lite">星橋由</span>前台到後台<span class="lite">一併搞掂。</span></span></p>
+        <div class="chain">
+          <div class="n"><i><svg class="i"><use href="#i-phone"/></svg></i><span class="en">Order</span><span class="zh">點餐</span></div><span class="ar">›</span>
+          <div class="n"><i><svg class="i"><use href="#i-printer"/></svg></i><span class="en">Kitchen</span><span class="zh">廚房</span></div>
+          <span class="div"></span>
+          <div class="n only"><i><svg class="i"><use href="#i-receipt"/></svg></i><span class="en">Bills</span><span class="zh">單據</span></div><span class="ar">›</span>
+          <div class="n only"><i><svg class="i"><use href="#i-chart"/></svg></i><span class="en">Profit</span><span class="zh">利潤</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="why">
+      <div class="cmp">
+        <div class="cmp-h"><h2><span class="en">Why Starbridge is <em>different</em></span><span class="zh">星橋有咩<em>唔同</em></span></h2><span class="en">We don’t stop at the order.</span><span class="zh">我們不止於接單。</span></div>
+        <table class="ct">
+          <thead><tr>
+            <th></th>
+            <th><span class="en">Delivery apps</span><span class="zh">外賣平台</span><small>Just Eat, Uber Eats</small></th>
+            <th><span class="en">Other ordering websites</span><span class="zh">其他點餐網站</span><small class="en">“0% commission” sites</small><small class="zh">「零佣金」網站</small></th>
+            <th class="us"><span class="ribbon"><span class="en">★ FRONT TO BACK</span><span class="zh">★ 前台到後台</span></span><div class="thlogo"><svg class="sym2"><use href="#logo"/></svg>Starbridge</div><small class="en">your own ordering + back office</small><small class="zh">自家點餐 + 後台管理</small></th>
+          </tr></thead>
+          <tbody>
+            <tr class="grp"><td colspan="3"><span class="en">FRONT · TAKING THE ORDER</span><span class="zh">前台 · 接單</span></td><td class="us"></td></tr>
+            <tr><td><span class="en">Commission on every order</span><span class="zh">每張單佣金</span></td><td class="bad">13–30% + VAT</td><td>0%</td><td class="us">0%</td></tr>
+            <tr><td><span class="en">Monthly fee</span><span class="zh">月費</span></td><td>£0</td><td class="mid"><span class="en">about £30</span><span class="zh">約 £30</span></td><td class="us"><span class="en">£25 · first 6 months free</span><span class="zh">£25 · 首 6 個月免費</span></td></tr>
+            <tr><td><span class="en">Kitchen printer</span><span class="zh">廚房打印機</span></td><td class="mid"><span class="en">Their tablet</span><span class="zh">平台平板</span></td><td class="mid"><span class="en">about £160 to buy</span><span class="zh">約 £160 自購</span></td><td class="us"><span class="en">Free for 6 months</span><span class="zh">免費用 6 個月</span></td></tr>
+            <tr><td><span class="en">Your regulars stay yours</span><span class="zh">熟客歸您</span></td><td><span class="no"><svg class="i"><use href="#i-x"/></svg></span></td><td><span class="yes"><svg class="i"><use href="#i-check"/></svg></span></td><td class="us"><span class="yes"><svg class="i"><use href="#i-check"/></svg></span></td></tr>
+            <tr class="grp"><td colspan="3"><span class="en">BACK · RUNNING THE SHOP</span><span class="zh">後台 · 管理店舖</span></td><td class="us"><span class="only"><span class="en">ONLY US</span><span class="zh">獨有</span></span></td></tr>
+            <tr><td><span class="en">Snap supplier bills, see real costs</span><span class="zh">影低供應商單據，睇清成本</span></td><td><span class="no"><svg class="i"><use href="#i-x"/></svg></span></td><td><span class="no"><svg class="i"><use href="#i-x"/></svg></span></td><td class="us"><span class="yes"><svg class="i"><use href="#i-check"/></svg></span></td></tr>
+            <tr><td><span class="en">Takings and profit, every week</span><span class="zh">每週營業額及利潤</span></td><td><span class="no"><svg class="i"><use href="#i-x"/></svg></span></td><td><span class="no"><svg class="i"><use href="#i-x"/></svg></span></td><td class="us"><span class="yes"><svg class="i"><use href="#i-check"/></svg></span></td></tr>
+            <tr><td><span class="en">Set up with you, in Chinese</span><span class="zh">中文上門陪您設定</span></td><td><span class="no"><svg class="i"><use href="#i-x"/></svg></span></td><td class="mid"><span class="en">Varies</span><span class="zh">不一定</span></td><td class="us"><span class="yes"><svg class="i"><use href="#i-check"/></svg></span></td></tr>
+          </tbody>
+        </table>
+        <div class="fine"><span class="en">Apps: Just Eat 14% (you deliver) / 30% (they deliver) + VAT; Uber Eats 13% + VAT self-delivery. Ordering websites: typical published UK prices for commission-free providers, 2026. Card fee 1.5% + 20p (Stripe, UK cards).</span><span class="zh">平台：Just Eat 自送 14%／代送 30% + VAT；Uber Eats 自送 13% + VAT。點餐網站：英國零佣金供應商 2026 年公開價格。刷卡費 1.5% + 20p（Stripe 英國卡）。</span></div>
+      </div>
+
+      <div class="save">
+        <div>
+          <div class="save-h"><b><svg class="i"><use href="#i-pound"/></svg><span class="en">Same £20 order, what you keep</span><span class="zh">同一張 £20 訂單，您實收</span></b>
+            <div class="apps" id="appSeg"><button data-app="je" class="on">Just Eat</button><button data-app="ue">Uber Eats</button><button data-app="jed"><span class="en">JE delivers</span><span class="zh">JE 代送</span></button></div></div>
+          <div class="row"><div class="who" id="appName">Just Eat</div><div class="track"><div class="keep" id="appKeep"></div><div class="lose" id="appLose"></div></div></div>
+          <div class="row"><div class="who">Starbridge</div><div class="track"><div class="keep us" id="usKeep"></div><div class="lose" id="usLose"></div></div></div>
+        </div>
+        <div class="yr">
+          <div class="sl"><span class="en">Orders a week on your own QR: </span><span class="zh">每週自家二維碼訂單：</span><b id="ordersOut">50</b></div>
+          <input id="orders" type="range" min="10" max="300" step="10" value="50" aria-label="Orders a week">
+          <div class="big"><b id="perYear">£7,436</b><span class="en">extra a year</span><span class="zh">每年多賺</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="offer">
+    <div class="tag"><svg class="i"><use href="#i-gift"/></svg><span class="en">PILOT OFFER</span><span class="zh">試用優惠</span></div>
+    <div class="chips">
+      <span class="chip hot"><svg class="i"><use href="#i-sparkle"/></svg><span class="en">6 months FREE</span><span class="zh">首 6 個月免費</span></span>
+      <span class="chip"><svg class="i"><use href="#i-printer"/></svg><span class="en">Kitchen printer free for 6 months</span><span class="zh">廚房打印機免費用 6 個月</span></span>
+      <span class="chip"><svg class="i"><use href="#i-hand"/></svg><span class="en">We set it up</span><span class="zh">我們幫您設定</span></span>
+      <span class="chip"><svg class="i"><use href="#i-check"/></svg><span class="en">No contract</span><span class="zh">無合約</span></span>
+    </div>
+    <div class="after"><span class="en">Then <b>£25 a month</b>, only if you’re happy</span><span class="zh">滿意才每月 <b>£25</b></span></div>
+  </div>
+</article>
+</div></section>
+
+<!-- ======================= PAGE 2 · HOW IT WORKS ======================= -->
+<section class="view" id="v-p2" hidden><div class="stage">
+<article class="slide" aria-label="How it works">
+  <div class="top">
+    <a class="logo" href="https://starbridgeai.co.uk"><svg class="sym"><use href="#logo"/></svg><span class="word">STARBRIDGE</span><span class="cn">星橋</span><span class="eats">EATS</span></a>
+    <div class="contact"><a href="https://starbridgeai.co.uk"><svg class="i"><use href="#i-globe"/></svg>starbridgeai.co.uk</a><a href="mailto:starbridgeai@gmail.com"><svg class="i"><use href="#i-mail"/></svg>starbridgeai@gmail.com</a></div>
+  </div>
+
+  <div class="main2">
+    <div class="how">
+      <div class="how-h"><h2><span class="en">Scan. Pay. Print. Ready.</span><span class="zh">掃碼、付款、出單、完成</span></h2><span class="en">No app to download, no new till, no missed calls.</span><span class="zh">客人無需下載 App，無需換收銀機，唔會漏單。</span></div>
+      <div class="steps">
+        <div class="st"><div class="art"><div class="qrs"><div class="q"><svg class="i"><use href="#i-qr"/></svg></div><p class="en">SCAN TO ORDER</p><p class="zh">掃碼點餐</p></div></div>
+          <div class="cap"><span class="num" style="background:var(--sun);color:var(--navy2)">1</span><span class="en">Scan</span><span class="zh">掃碼</span></div><small class="en">Window, menu or bag</small><small class="zh">門口、餐牌、外賣袋</small></div>
+        <div class="st"><div class="art"><div class="phone"><div class="scr">
+            <div class="bar"><span class="t en">Your Takeaway</span><span class="t zh">您的外賣店</span><span class="en">Collection · 20 min</span><span class="zh">自取 · 20 分鐘</span></div>
+            <div class="tagline"><span class="en">★ MOST ORDERED</span><span class="zh">★ 最多人點</span></div>
+            <div class="dish"><div class="pic" style="background:linear-gradient(135deg,#F6B93B,#E8553D)"></div><div><b><span class="en">Salt &amp; Pepper Chicken</span><span class="zh">椒鹽雞</span></b><i>£7.50</i></div><div class="add">+</div></div>
+            <div class="dish"><div class="pic" style="background:linear-gradient(135deg,#F7D774,#C98B2B)"></div><div><b><span class="en">Special Fried Rice</span><span class="zh">特色炒飯</span></b><i>£5.80</i></div><div class="add">+</div></div>
+            <div class="pop"><b><span class="en">Goes well with…</span><span class="zh">配搭推薦…</span></b><div class="pr"><span class="en">Prawn crackers</span><span class="zh">蝦片</span><span class="p">+£2.00</span></div></div>
+          </div></div></div>
+          <div class="cap"><span class="num" style="background:var(--chilli)">2</span><span class="en">Order &amp; pay</span><span class="zh">點餐付款</span></div><small class="en">By card, with a smart upsell</small><small class="zh">用卡付款，自動配搭推薦</small></div>
+        <div class="st"><div class="art"><div class="printer"><div class="pbox"></div><div class="ticket">
+            <div class="h">#23 <span class="zhl">自取</span> COLL</div>
+            <div><span class="zhl">椒鹽雞</span> x1</div><div class="e">S&amp;P Chicken</div>
+            <div><span class="zhl">蝦片</span> x1</div><div class="e">Prawn crackers</div>
+            <div class="paid">已付 PAID £9.50</div></div></div></div>
+          <div class="cap"><span class="num" style="background:var(--sky)">3</span><span class="en">Ticket prints</span><span class="zh">廚房出單</span></div><small class="en">In Chinese and English, already paid</small><small class="zh">中英文單據，已付款</small></div>
+        <div class="st"><div class="art"><div class="ready">
+            <svg class="bagsvg" viewBox="0 0 64 70"><path d="M10 22h44l-4 44H14z" fill="#C98B4F" stroke="#0B1F3F" stroke-width="2.5" stroke-linejoin="round"/><path d="M22 22v-6a10 10 0 0 1 20 0v6" fill="none" stroke="#0B1F3F" stroke-width="2.5" stroke-linecap="round"/><circle cx="32" cy="44" r="9" fill="#FFF8EC" stroke="#0B1F3F" stroke-width="2"/><path d="M28 44l3 3 6-6" fill="none" stroke="#18A27A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div class="bubble"><span class="t en">Ready! 🎉</span><span class="t zh">已準備好!</span><span class="en">Order #23</span><span class="zh">訂單 #23</span></div></div></div>
+          <div class="cap"><span class="num" style="background:var(--jade)">4</span><span class="en">Ready</span><span class="zh">完成</span></div><small class="en">Customer sees it live</small><small class="zh">客人手機睇進度</small></div>
+      </div>
+    </div>
+
+    <div class="bens">
+      <div class="ben b1"><div class="ic"><svg class="i"><use href="#i-pound"/></svg></div><div><b><span class="en">Keep more</span><span class="zh">多賺錢</span></b><span class="en">Just a ~50p card fee</span><span class="zh">只付約 50p 刷卡費</span></div></div>
+      <div class="ben b2"><div class="ic"><svg class="i"><use href="#i-camera"/></svg></div><div><b><span class="en">Easy set-up</span><span class="zh">輕鬆設定</span></b><span class="en">Snap your menu, we do the rest</span><span class="zh">影張餐牌相，其餘我們搞掂</span></div></div>
+      <div class="ben b3"><div class="ic"><svg class="i"><use href="#i-qr"/></svg></div><div><b><span class="en">Go online</span><span class="zh">即刻上網</span></b><span class="en">Eat in, collect, deliver</span><span class="zh">堂食、自取、外送</span></div></div>
+      <div class="ben b4"><div class="ic"><svg class="i"><use href="#i-trend"/></svg></div><div><b><span class="en">Sell more</span><span class="zh">賣得更多</span></b><span class="en">Upsells on every order</span><span class="zh">每張單自動加推</span></div></div>
+    </div>
+  </div>
+
+  <div class="offer">
+    <div class="tag"><svg class="i"><use href="#i-gift"/></svg><span class="en">PILOT OFFER</span><span class="zh">試用優惠</span></div>
+    <div class="chips">
+      <span class="chip hot"><svg class="i"><use href="#i-sparkle"/></svg><span class="en">6 months FREE</span><span class="zh">首 6 個月免費</span></span>
+      <span class="chip"><svg class="i"><use href="#i-printer"/></svg><span class="en">Kitchen printer free for 6 months</span><span class="zh">廚房打印機免費用 6 個月</span></span>
+      <span class="chip"><svg class="i"><use href="#i-hand"/></svg><span class="en">We set it up</span><span class="zh">我們幫您設定</span></span>
+      <span class="chip"><svg class="i"><use href="#i-check"/></svg><span class="en">No contract</span><span class="zh">無合約</span></span>
+    </div>
+    <div class="after"><span class="en">Then <b>£25 a month</b>, only if you’re happy</span><span class="zh">滿意才每月 <b>£25</b></span></div>
+  </div>
+</article>
+</div></section>
+
+<!-- ======================= PAGE 3 · INSIDE THE APP ======================= -->
+<section class="view" id="v-p3" hidden><div class="stage">
+<article class="slide" aria-label="Inside the app">
+  <div class="top">
+    <a class="logo" href="https://starbridgeai.co.uk"><svg class="sym"><use href="#logo"/></svg><span class="word">STARBRIDGE</span><span class="cn">星橋</span><span class="eats">EATS</span></a>
+    <div class="contact"><a href="https://starbridgeai.co.uk"><svg class="i"><use href="#i-globe"/></svg>starbridgeai.co.uk</a><a href="mailto:starbridgeai@gmail.com"><svg class="i"><use href="#i-mail"/></svg>starbridgeai@gmail.com</a></div>
+  </div>
+
+  <div class="main3">
+    <div class="duo">
+      <h1><span class="en">Everything your takeaway needs. <em>One app.</em></span><span class="zh">外賣店所需，<em>一個 App 搞掂</em></span></h1>
+      <p><span class="en">Your customers order on their phone. You run the shop from yours, in Chinese or English.</span><span class="zh">客人用手機點餐，您用手機管理店舖，中文或英文都得。</span></p>
+      <div class="phones">
+        <div><div class="phone"><div class="scr">
+          <div class="bar"><span class="t en">Your Takeaway</span><span class="t zh">您的外賣店</span><span class="en">Delivery · 2 miles</span><span class="zh">外送 · 2 英里</span></div>
+          <div class="tagline"><span class="en">🔥 TODAY’S SPECIAL</span><span class="zh">🔥 今日特價</span></div>
+          <div class="dish"><div class="pic" style="background:linear-gradient(135deg,#E8553D,#8E2B1D)"></div><div><b><span class="en">Crispy Chilli Beef</span><span class="zh">脆炸辣椒牛</span></b><i>£8.20</i></div><div class="add">+</div></div>
+          <div class="tagline"><span class="en">🍱 SET MEALS</span><span class="zh">🍱 套餐</span></div>
+          <div class="dish"><div class="pic" style="background:linear-gradient(135deg,#F6B93B,#18A27A)"></div><div><b><span class="en">Meal for 2</span><span class="zh">二人套餐</span></b><i>£24.00</i></div><div class="add">+</div></div>
+          <div class="dish"><div class="pic" style="background:linear-gradient(135deg,#F7D774,#C98B2B)"></div><div><b><span class="en">Chicken Chow Mein</span><span class="zh">雞炒麵</span></b><i>£6.90</i></div><div class="add">+</div></div>
+          <div class="pop"><b><span class="en">Basket · 3 items</span><span class="zh">購物籃 · 3 件</span></b><div class="pr"><span class="en">Pay by card</span><span class="zh">用卡付款</span><span class="p">£39.10</span></div></div>
+        </div></div><div class="lbl"><span class="en">CUSTOMER</span><span class="zh">客人</span></div></div>
+        <div><div class="phone pos"><div class="scr">
+          <div class="bar"><span class="t en">Orders</span><span class="t zh">訂單</span><svg class="i" style="font-size:calc(var(--u)*1);color:var(--sun)"><use href="#i-bell"/></svg></div>
+          <div class="ring"><b><svg class="i"><use href="#i-bell"/></svg><span class="en">New order! #24</span><span class="zh">新訂單！#24</span></b>
+            <div class="meta"><span class="en">Delivery · £39.10 · paid ✓</span><span class="zh">外送 · £39.10 · 已付 ✓</span></div>
+            <div class="btns"><span class="en">Accept</span><span class="zh">接單</span><span class="en">Ready 6:45</span><span class="zh">6:45 完成</span></div></div>
+          <div class="kpi"><div><i class="en">Today</i><i class="zh">今日</i><b>£642</b></div><div class="up"><i class="en">From upsells</i><i class="zh">加推收入</i><b>+£58</b></div></div>
+          <div class="mini"><span style="height:40%"></span><span style="height:55%"></span><span style="height:48%"></span><span style="height:70%"></span><span style="height:62%"></span><span style="height:90%"></span><span style="height:100%"></span></div>
+        </div></div><div class="lbl"><span class="en">YOUR SHOP</span><span class="zh">您的店舖</span></div></div>
+      </div>
+    </div>
+
+    <div class="feat">
+      <div class="f"><div class="ic c1"><svg class="i"><use href="#i-camera"/></svg></div><b><span class="en">Menu from a photo</span><span class="zh">影相變餐牌</span></b><span class="en">We read it for you</span><span class="zh">自動讀取餐牌</span></div>
+      <div class="f"><div class="ic c2"><svg class="i"><use href="#i-star"/></svg></div><b><span class="en">Specials &amp; best sellers</span><span class="zh">特價及熱賣</span></b><span class="en">Shown first, every time</span><span class="zh">每次優先顯示</span></div>
+      <div class="f"><div class="ic c3"><svg class="i"><use href="#i-pair"/></svg></div><b><span class="en">“Goes well with”</span><span class="zh">配搭推薦</span></b><span class="en">Easy extra sales</span><span class="zh">輕鬆多賣</span></div>
+      <div class="f"><div class="ic c4"><svg class="i"><use href="#i-bento"/></svg></div><b><span class="en">Set meals &amp; add-ons</span><span class="zh">套餐及加配</span></b><span class="en">Sizes, extras, choices</span><span class="zh">大小、加料、選擇</span></div>
+      <div class="f"><div class="ic c5"><svg class="i"><use href="#i-pin"/></svg></div><b><span class="en">Delivery zones &amp; fees</span><span class="zh">外送範圍及運費</span></b><span class="en">Your drivers, your miles</span><span class="zh">自己司機，自己定範圍</span></div>
+      <div class="f"><div class="ic c6"><svg class="i"><use href="#i-clock"/></svg></div><b><span class="en">Ordering hours</span><span class="zh">網上點餐時段</span></b><span class="en">Busy? Turn it off</span><span class="zh">太忙？一鍵暫停</span></div>
+      <div class="f"><div class="ic c1"><svg class="i"><use href="#i-ban"/></svg></div><b><span class="en">Sold out in one tap</span><span class="zh">一按即售罄</span></b><span class="en">No awkward calls</span><span class="zh">唔使打電話道歉</span></div>
+      <div class="f"><div class="ic c2"><svg class="i"><use href="#i-bell"/></svg></div><b><span class="en">New-order alert</span><span class="zh">新訂單響鬧</span></b><span class="en">Rings in the shop</span><span class="zh">店內即時提示</span></div>
+      <div class="f"><div class="ic c3"><svg class="i"><use href="#i-lang"/></svg></div><b><span class="en">Chinese tickets</span><span class="zh">中文廚房單</span></b><span class="en">Kitchen reads it fast</span><span class="zh">廚房一睇就明</span></div>
+      <div class="f"><div class="ic c4"><svg class="i"><use href="#i-staff"/></svg></div><b><span class="en">Staff mode</span><span class="zh">員工模式</span></b><span class="en">No refunds without you</span><span class="zh">退款要老闆批</span></div>
+      <div class="f"><div class="ic c5"><svg class="i"><use href="#i-chart"/></svg></div><b><span class="en">Takings &amp; profit</span><span class="zh">營業額及利潤</span></b><span class="en">See your week at a glance</span><span class="zh">一眼睇晒成個禮拜</span></div>
+      <div class="f"><div class="ic c6"><svg class="i"><use href="#i-receipt"/></svg></div><b><span class="en">Scan supplier bills</span><span class="zh">掃描供應商單據</span></b><span class="en">Know your real costs</span><span class="zh">清楚成本</span></div>
+    </div>
+  </div>
+
+  <div class="trust">
+    <span class="chip"><svg class="i"><use href="#i-bank"/></svg><span class="en">Money straight to your bank</span><span class="zh">款項直接入您銀行</span></span>
+    <span class="chip"><svg class="i"><use href="#i-card"/></svg><span class="en">Card payments by Stripe</span><span class="zh">Stripe 安全收款</span></span>
+    <span class="chip"><svg class="i"><use href="#i-lang"/></svg><span class="en">中文 &amp; English</span><span class="zh">中英雙語</span></span>
+    <span class="chip"><svg class="i"><use href="#i-hand"/></svg><span class="en">Set up with you, in person</span><span class="zh">上門陪您設定</span></span>
+    <span class="slogan">一顆星，一座橋</span>
+  </div>
+</article>
+</div></section>
+
+
+
+<script>
+/* ===== Settings the team can change ===== */
+const PLATFORM_FEE_PCT = 0;      // our fee per order (0 = no commission; 3 if we charge 3%)
+const ORDER = 20;                 // example order £
+const STRIPE = o => o*0.015 + 0.20;              // UK cards 1.5% + 20p
+const APPS = {                                    // commission incl. 20% VAT
+  je:  {name:"Just Eat",  fee:o=>o*0.14*1.2},
+  ue:  {name:"Uber Eats", fee:o=>o*0.13*1.2},
+  jed: {name:"Just Eat",  fee:o=>o*0.30*1.2}
+};
+/* ======================================== */
+const money = v => v<1 ? Math.round(v*100)+"p" : "£"+v.toFixed(2);
+let app = "je";
+function render(){
+  const a=APPS[app], appFee=a.fee(ORDER), usFee=STRIPE(ORDER)+ORDER*PLATFORM_FEE_PCT/100;
+  const set=(id,keep,fee)=>{const k=document.getElementById(id+"Keep"),l=document.getElementById(id+"Lose");
+    k.style.width=(keep/ORDER*100)+"%"; l.style.width=(fee/ORDER*100)+"%"; k.textContent="£"+keep.toFixed(2); l.textContent="−"+money(fee);};
+  set("app",ORDER-appFee,appFee); set("us",ORDER-usFee,usFee);
+  document.getElementById("appName").textContent = a.name;
+  const n=+document.getElementById("orders").value;
+  document.getElementById("ordersOut").textContent=n;
+  document.getElementById("perYear").textContent="£"+Math.round((appFee-usFee)*n*52).toLocaleString("en-GB");
+}
+function seg(id,attr,fn){document.getElementById(id).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  [...e.currentTarget.children].forEach(x=>x.classList.toggle("on",x===b));fn(b.dataset[attr]);});}
+const VIEWS=[...document.querySelectorAll("#viewSeg button")].map(b=>b.dataset.view);
+seg("appSeg","app",v=>{app=v;render();});
+seg("langSeg","lang",v=>{document.body.classList.toggle("lang-zh",v==="zh");document.documentElement.lang=v==="zh"?"zh-Hant":"en";});
+seg("viewSeg","view",v=>{for(const k of VIEWS)document.getElementById("v-"+k).hidden=k!==v;scrollTo(0,0);});
+document.getElementById("orders").addEventListener("input",render);
+render();
+</script>
+</body>
+</html>
